@@ -251,10 +251,10 @@ fun EventForm(
 				enabled = event.title.isNotBlank(),
 				disabledAlpha = DISABLED_ALPHA,
 				textResId = R.string.event_form_save,
-				textColor = MaterialTheme.colorScheme.onPrimary,
-				backgroundColor = MaterialTheme.colorScheme.primary,
-				selectedTextColor = MaterialTheme.colorScheme.primary,
-				selectedBackground = MaterialTheme.colorScheme.onPrimary,
+				textColor = MaterialTheme.colorScheme.onPrimaryContainer,
+				backgroundColor = MaterialTheme.colorScheme.primaryContainer,
+				selectedTextColor = MaterialTheme.colorScheme.onPrimary,
+				selectedBackground = MaterialTheme.colorScheme.primary,
 				onClick = {
 					val result = validateEvent(event)
 					validationStatus = result
