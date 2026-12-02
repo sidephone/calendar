@@ -141,10 +141,12 @@ fun CalendarPanel(modifier: Modifier = Modifier, calendar: Calendar, touchEnable
 						is YearGrid -> CellYear(
 							modifier = cellWithBorder.then(Modifier.weight(1f)),
 							textColor = textColor,
+							eventColor = eventMarker,
 							highlightBackground = cellHighlightBackground,
 							highlightTextColor = cellHighlightTextColor,
 							isHighlighted = Pair(x, y) == selected,
 							month = cell,
+							eventCount = if (cell > 0 && events is EventState.Year) events.countsByMonth[cell] ?: 0 else 0,
 							onClick = { touchEnabled && calendar.selectCell(x, y) && calendar.onAction(Action.OK) },
 						)
 

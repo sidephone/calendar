@@ -3,6 +3,7 @@ package com.sidephone.calendar.ui.screens.calendar.calendar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,7 +21,9 @@ fun CellYear(
 	highlightBackground: Color,
 	highlightTextColor: Color,
 	isHighlighted: Boolean,
-	month: Int
+	month: Int,
+	eventCount: Int,
+	eventColor: Color
 ) {
 	Box(
 		contentAlignment = Alignment.Center,
@@ -33,12 +36,25 @@ fun CellYear(
 				.focusProperties { canFocus = false }
 				.clickable { onClick() }
 	) {
-		Text(
-			color = if (isHighlighted) highlightTextColor else textColor,
-			text = LocalDate
-				.of(2000, month, 1)
-				.format(DateTimeFormatter.ofPattern("MMM"))
-		)
+		Column(horizontalAlignment = Alignment.CenterHorizontally) {
+			// month
+			Text(
+				color = if (isHighlighted) highlightTextColor else textColor,
+				text = LocalDate
+					.of(2000, month, 1)
+					.format(DateTimeFormatter.ofPattern("MMM"))
+			)
+
+			// event markers
+			EventMarkers(
+				isHighlighted = isHighlighted,
+				isToday = false,
+				eventCount = eventCount,
+				highlightTextColor = highlightTextColor,
+				todayTextColor = Color.Transparent,
+				eventColor = eventColor
+			)
+		}
 	}
 }
 
