@@ -146,7 +146,7 @@ fun CalendarPanel(modifier: Modifier = Modifier, calendar: Calendar, touchEnable
 							highlightTextColor = cellHighlightTextColor,
 							isHighlighted = Pair(x, y) == selected,
 							month = cell,
-							eventCount = if (cell > 0 && events is EventState.Year) events.countsByMonth[cell] ?: 0 else 0,
+eventCount = if (cell > 0 && events is EventState.Year && events.year == year) events.countsByMonth[cell] ?: 0 else 0,
 							onClick = { touchEnabled && calendar.selectCell(x, y) && calendar.onAction(Action.OK) },
 						)
 
