@@ -15,6 +15,7 @@ val LightColorScheme = lightColorScheme(
 
 	// Interactive elements, e.g. selected cell, selected button
 	primary = Color(0xFF008A7A), // background
+	primaryFixedDim = Color(0XFF96CDC7), // background today
 	onPrimary = Color(0xFFFFFFFF), // text
 
 	// Event list
@@ -32,7 +33,7 @@ val LightColorScheme = lightColorScheme(
 
 val DarkColorScheme = darkColorScheme(
 	// Grid
-	background  = Color(0xFF121212),
+	background = Color(0xFF121212),
 	outline = Color(0xFF33373a), // borders
 	secondary = Color(0xFF26A69A), // event marker
 	onBackground = Color(0xFFDEE3E5), // date numbers, week days
@@ -40,6 +41,7 @@ val DarkColorScheme = darkColorScheme(
 
 	// interactive elements, e.g. selected cell, selected button
 	primary = Color(0xFF00796B), // background
+	primaryFixedDim = Color(0xFF004D40), // background today
 	onPrimary = Color(0xFFFFFFFF), // text
 
 	// event list
