@@ -42,7 +42,7 @@ fun CalendarPanel(modifier: Modifier = Modifier, calendar: Calendar, touchEnable
 	val cellHighlightBackground = MaterialTheme.colorScheme.primary
 	val cellHighlightTextColor = MaterialTheme.colorScheme.onPrimary
 	val cellInactiveTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-	val cellTodayBackground = cellHighlightBackground.copy(alpha = DISABLED_ALPHA)
+	val cellTodayBackground = MaterialTheme.colorScheme.primaryFixedDim
 	val cellTodayTextColor = textColor
 
 	val eventMarker = MaterialTheme.colorScheme.secondary
