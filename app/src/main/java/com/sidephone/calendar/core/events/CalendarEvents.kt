@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
@@ -45,7 +44,7 @@ class CalendarEvents(app: Application, private val alarmScheduler: AlarmSchedule
 	private fun stateFor(t: EventTimeframe): Flow<EventState> = when (t) {
 		is EventTimeframe.Day -> db.occurrences(t.date, t.date).map { EventState.Day(t.date, it) }
 		is EventTimeframe.Month -> db.occurrences(t.from, t.to).map { EventState.Month(t.month, it.groupingBy { o -> o.date }.eachCount()) }
-		is EventTimeframe.Year -> flowOf(EventState.Empty)
+		is EventTimeframe.Year -> db.occurrences(t.year).map { EventState.Year(t.year, it.groupingBy { o -> o.date.monthValue }.eachCount()) }
 	}
 
 

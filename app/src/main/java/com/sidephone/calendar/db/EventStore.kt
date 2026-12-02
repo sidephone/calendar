@@ -28,6 +28,14 @@ class EventStore(private val dao: EventDao) {
 			EventRecurrence.expand(events, overrides, from, to)
 		}
 
+	fun occurrences(year: Int): Flow<List<EventOccurrence>> {
+		val from = LocalDate.of(year, 1, 1)
+		val to = LocalDate.of(year, 12, 31)
+		return combine(dao.events(from, to), dao.overrides(from, to)) { events, overrides ->
+			EventRecurrence.expand(events, overrides, from, to)
+		}
+	}
+
 	// Delete this occurrence only
 	suspend fun deleteOccurrence(o: EventOccurrence) = dao.saveOverride(
 		EventOverride(eventId = o.eventId, originalDate = o.originalDate, cancelled = true)
