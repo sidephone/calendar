@@ -24,7 +24,6 @@ import com.sidephone.calendar.core.grid.DayGrid
 import com.sidephone.calendar.core.grid.MonthGrid
 import com.sidephone.calendar.core.grid.YearGrid
 import com.sidephone.calendar.ui.screens.calendar.util.Weekdays
-import com.sidephone.calendar.ui.theme.DISABLED_ALPHA
 import com.sidephone.calendar.ui.theme.Dimens
 import java.time.LocalDate
 
@@ -42,7 +41,7 @@ fun CalendarPanel(modifier: Modifier = Modifier, calendar: Calendar, touchEnable
 	val cellHighlightBackground = MaterialTheme.colorScheme.primary
 	val cellHighlightTextColor = MaterialTheme.colorScheme.onPrimary
 	val cellInactiveTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-	val cellTodayBackground = cellHighlightBackground.copy(alpha = DISABLED_ALPHA)
+	val cellTodayBackground = MaterialTheme.colorScheme.primaryFixedDim
 	val cellTodayTextColor = textColor
 
 	val eventMarker = MaterialTheme.colorScheme.secondary

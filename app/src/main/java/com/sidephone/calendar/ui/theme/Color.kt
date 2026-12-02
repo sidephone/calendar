@@ -6,33 +6,34 @@ import androidx.compose.ui.graphics.Color
 
 
 val LightColorScheme = lightColorScheme(
-	// Grid
-	background = Color(0xFFFAFAFA),
-	outline = Color(0xFFE0E3E3), // borders
-	secondary = Color(0xFF009A8C), // event marker
-	onBackground = Color(0xFF252A2C), // date numbers, weekdays
-	onSurfaceVariant = Color(0xFF92979A), // dates outside current month
+	// grid
+	background = Color(0xFFF7FAFA),
+	outline = Color(0xFFD5DBDD), // borders
+	secondary = Color(0xFF00897B), // event marker
+	onBackground = Color(0xFF1C2224), // date numbers, week days
+	onSurfaceVariant = Color(0xFF8B9195), // date numbers outside the current month
 
-	// Interactive elements, e.g. selected cell, selected button
-	primary = Color(0xFF008A7A), // background
+	// interactive elements, e.g. selected cell, selected button
+	primary = Color(0xFF00796B), // background
+	primaryFixedDim = Color(0XFF96CDC7), // background today
 	onPrimary = Color(0xFFFFFFFF), // text
 
-	// Event list
-	primaryContainer = Color(0xFFD5EFEB), // event background
-	onPrimaryContainer = Color(0xFF164E49), // event title
-	onPrimaryFixed = Color(0xFF47736E), // event metadata
-	tertiary = Color(0xFFE8E9EB), // add-event background
-	onTertiary = Color(0xFF303438), // add-event text
+	// event list
+	primaryContainer = Color(0xFFD6EBEE), // event background
+	onPrimaryContainer = Color(0xFF17525C), // event text
+	onPrimaryFixed = Color(0xFF3A6A72), // event metadata
+	tertiary = Color(0xFFE3E7E9), // add-event background
+	onTertiary = Color(0xFF3B4145), // add-event text
 
-	// Popup
+	// popup
 	surface = Color(0xFFFFFFFF), // popup background
-	onSurface = Color(0xFF202426), // popup title text
-	onSecondaryContainer = Color(0xFF4D5558), // popup body text
+	onSurface = Color(0xFF1C1F21), // popup title text
+	onSecondaryContainer = Color(0xFF4A4F53), // popup body text
 )
 
 val DarkColorScheme = darkColorScheme(
-	// Grid
-	background  = Color(0xFF121212),
+	// grid
+	background = Color(0xFF121212),
 	outline = Color(0xFF33373a), // borders
 	secondary = Color(0xFF26A69A), // event marker
 	onBackground = Color(0xFFDEE3E5), // date numbers, week days
@@ -40,6 +41,7 @@ val DarkColorScheme = darkColorScheme(
 
 	// interactive elements, e.g. selected cell, selected button
 	primary = Color(0xFF00796B), // background
+	primaryFixedDim = Color(0xFF004D40), // background today
 	onPrimary = Color(0xFFFFFFFF), // text
 
 	// event list
