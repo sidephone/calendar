@@ -32,6 +32,7 @@ import com.sidephone.calendar.ui.screens.event.form.validation.SaveValidationSta
 import com.sidephone.calendar.ui.screens.event.form.validation.validateEvent
 import com.sidephone.calendar.ui.theme.DISABLED_ALPHA
 import com.sidephone.calendar.ui.theme.Dimens
+import java.time.LocalDate
 import java.time.LocalTime
 
 
@@ -145,6 +146,23 @@ fun EventForm(
 					endMinute = end.minute
 				},
 				onDone = { /* no-op */ }
+			)
+
+			FormDateField(
+				titleResId = R.string.event_form_end_Date,
+				day = event.endDate.dayOfMonth,
+				month = event.endDate.monthValue,
+				year = event.endDate.year,
+				onDateChange = { day, month, year ->
+					val startDate = LocalDate.of(event.startDate.year, event.startDate.monthValue, event.startDate.dayOfMonth)
+					val maxEndDate = startDate.plus(Settings.EVENT_DAYS_MAX, java.time.temporal.ChronoUnit.DAYS)
+
+					var endDate = LocalDate.of(year, month, day)
+					if (endDate.isBefore(startDate)) endDate = startDate
+					else if (endDate.isAfter(maxEndDate)) endDate = maxEndDate
+
+					onChange(event.copy(endDate = endDate))
+				}
 			)
 		}
 
