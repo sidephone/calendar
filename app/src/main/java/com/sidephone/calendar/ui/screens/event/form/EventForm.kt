@@ -55,7 +55,7 @@ fun EventForm(
 	var startMinute by remember { mutableIntStateOf(event.startTime?.minute ?: 0) }
 	var endHour by remember { mutableIntStateOf(event.endTime?.hour ?: 10) }
 	var endMinute by remember { mutableIntStateOf(event.endTime?.minute ?: 0) }
-	var endDateTooFarInFuture by remember { mutableStateOf(false) }
+	var endDateTooFarInFuture by remember { mutableStateOf(event.endDate.isAfter(event.startDate.plusDays(Settings.EVENT_DAYS_MAX))) }
 
 	val errorColor = MaterialTheme.colorScheme.error
 	val highlightColor = MaterialTheme.colorScheme.secondary
