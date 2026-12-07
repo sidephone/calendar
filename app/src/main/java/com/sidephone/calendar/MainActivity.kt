@@ -23,12 +23,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.sidephone.calendar.core.Action
 import com.sidephone.calendar.core.Calendar
 import com.sidephone.calendar.input.Keypad
 import com.sidephone.calendar.ui.screens.Screen
 import com.sidephone.calendar.ui.screens.ScreenHelp
-import com.sidephone.calendar.ui.screens.event.ScreenEvent
 import com.sidephone.calendar.ui.screens.calendar.ScreenCalendar
+import com.sidephone.calendar.ui.screens.event.ScreenEvent
 import com.sidephone.calendar.ui.theme.AppTheme
 
 class MainActivity : ComponentActivity() {
@@ -104,6 +105,7 @@ class MainActivity : ComponentActivity() {
 								isDeleteEventShown = isDeleteEventShown,
 								onDeleteEventDismissed = { isDeleteEventShown = false },
 								keypadOverride = keypadOverride,
+								onBack = { if (!calendar.onAction(Action.BACK)) finish() },
 								onHelp = { screen = Screen.HELP }
 							)
 						}
@@ -126,11 +128,15 @@ class MainActivity : ComponentActivity() {
 	}
 
 	override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-		return calendar.onKeyDown(keyCode) || super.onKeyDown(keyCode, event)
+		return keyCode == KeyEvent.KEYCODE_BACK // back is always handled above
+			|| calendar.onKeyDown(keyCode)
+			|| super.onKeyDown(keyCode, event)
 	}
 
 	override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
-		return calendar.onKeyUp(keyCode) || super.onKeyUp(keyCode, event)
+		return keyCode == KeyEvent.KEYCODE_BACK // back is always handled above
+			|| calendar.onKeyUp(keyCode)
+			|| super.onKeyUp(keyCode, event)
 	}
 
 	override fun onDestroy() {
