@@ -29,10 +29,21 @@ abstract class Keypad(private val inputManager: InputManager) {
 
 
 	fun detect() {
-		inputManager
-			.inputDeviceIds
-			.map(InputDevice::getDevice)
-			.forEach { detect(it) }
+		var newLayout = Layout.NONE
+
+		for (id in inputManager.inputDeviceIds) {
+			val device = InputDevice.getDevice(id) ?: continue
+			if (device.isVirtual || !device.supportsSource(InputDevice.SOURCE_KEYBOARD)) continue
+
+			val match = layouts[device.descriptor] ?: continue
+			newLayout = match
+			break
+		}
+
+		if (newLayout != layout.value) {
+			layout.value = newLayout
+			onChange()
+		}
 	}
 
 

@@ -50,6 +50,7 @@ class ActionPad(private val settings: Settings, inputManager: InputManager) : Ke
 
 	fun destroy() {
 		tileWatcher.cancel()
+		stopListening()
 	}
 
 
