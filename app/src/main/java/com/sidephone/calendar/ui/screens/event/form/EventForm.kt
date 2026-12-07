@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
@@ -26,12 +27,14 @@ import com.sidephone.calendar.R
 import com.sidephone.calendar.Settings
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.components.popup.PopupButton
+import com.sidephone.calendar.ui.screens.calendar.util.toLocaleFormat
 import com.sidephone.calendar.ui.screens.event.form.reminder.FormReminderField
 import com.sidephone.calendar.ui.screens.event.form.validation.PopupInvalidForm
 import com.sidephone.calendar.ui.screens.event.form.validation.SaveValidationStatus
 import com.sidephone.calendar.ui.screens.event.form.validation.validateEvent
 import com.sidephone.calendar.ui.theme.DISABLED_ALPHA
 import com.sidephone.calendar.ui.theme.Dimens
+import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -52,7 +55,9 @@ fun EventForm(
 	var startMinute by remember { mutableIntStateOf(event.startTime?.minute ?: 0) }
 	var endHour by remember { mutableIntStateOf(event.endTime?.hour ?: 10) }
 	var endMinute by remember { mutableIntStateOf(event.endTime?.minute ?: 0) }
+	var endDateTooFarInFuture by remember { mutableStateOf(false) }
 
+	val errorColor = MaterialTheme.colorScheme.error
 	val highlightColor = MaterialTheme.colorScheme.secondary
 	val textColor = MaterialTheme.colorScheme.onBackground
 
@@ -62,6 +67,25 @@ fun EventForm(
 			.verticalScroll(rememberScrollState()),
 		verticalArrangement = Arrangement.spacedBy(Dimens.FORM_INPUT_SPACING)
 	) {
+
+		// header
+		Row(
+			modifier = Modifier.padding(vertical = Dimens.FORM_INPUT_SPACING).fillMaxWidth(),
+			horizontalArrangement = Arrangement.spacedBy(Dimens.FORM_INPUT_SPACING),
+			verticalAlignment = Alignment.CenterVertically
+		) {
+			Text(
+				style = MaterialTheme.typography.titleLarge,
+				text = stringResource(
+					if (event.id == 0L) R.string.event_form_title_add else R.string.event_form_title_edit,
+				)
+			)
+
+			Text(
+				style = MaterialTheme.typography.titleMedium,
+				text = "(${event.startDate.toLocaleFormat()})"
+			)
+		}
 
 		// title
 		FormTextField(
@@ -75,7 +99,7 @@ fun EventForm(
 
 		// all-day switch
 		FormSwitch(
-			title = stringResource(R.string.event_form_all_day, event.startDate.toString()),
+			title = stringResource(R.string.event_form_all_day, event.startDate.toLocaleFormat()),
 			value = isAllDay,
 			disabled = false,
 			onValueChange = { allDay ->
@@ -147,22 +171,52 @@ fun EventForm(
 				},
 				onDone = { /* no-op */ }
 			)
+		}
 
-			FormDateField(
-				titleResId = R.string.event_form_end_date,
-				day = event.endDate.dayOfMonth,
-				month = event.endDate.monthValue,
-				year = event.endDate.year,
-				onDateChange = { day, month, year ->
-					val startDate = LocalDate.of(event.startDate.year, event.startDate.monthValue, event.startDate.dayOfMonth)
-					val maxEndDate = startDate.plus(Settings.EVENT_DAYS_MAX, java.time.temporal.ChronoUnit.DAYS)
+		// end date
+		FormDateField(
+			titleResId = R.string.event_form_end_date,
+			day = event.endDate.dayOfMonth,
+			month = event.endDate.monthValue,
+			year = event.endDate.year,
+			onDateChange = { day, month, year ->
+				val start = LocalDate.of(event.startDate.year, event.startDate.monthValue, event.startDate.dayOfMonth)
+				val maxEnd = start.plus(Settings.EVENT_DAYS_MAX, java.time.temporal.ChronoUnit.DAYS)
 
-					var endDate = LocalDate.of(year, month, day)
-					if (endDate.isBefore(startDate)) endDate = startDate
-					else if (endDate.isAfter(maxEndDate)) endDate = maxEndDate
-
-					onChange(event.copy(endDate = endDate))
+				var end: LocalDate
+				try {
+					end = LocalDate.of(year, month, day)
+				} catch (_: DateTimeException) {
+					end = LocalDate.of(
+						year.coerceIn(start.year, 2100),
+						month.coerceIn(1, 12),
+						day.coerceIn(1, 28),
+					)
 				}
+
+				if (end.isBefore(start)) {
+					end = start
+				}
+
+				if (event.startTime != null && event.endTime != null && event.endTime.isBefore(event.startTime)) {
+					end = start.plus(1, java.time.temporal.ChronoUnit.DAYS)
+				}
+
+				endDateTooFarInFuture = (end.isAfter(maxEnd))
+
+				onChange(event.copy(endDate = LocalDate.of(end.year, end.monthValue, end.dayOfMonth)))
+			}
+		)
+
+		// end date error
+		if (endDateTooFarInFuture) {
+			Text(
+				modifier = Modifier
+					.padding(horizontal = Dimens.FORM_INPUT_SPACING)
+					.fillMaxWidth(),
+				style = MaterialTheme.typography.bodyLarge,
+				color = errorColor,
+				text = stringResource(R.string.event_form_error_end_date_too_far_in_future)
 			)
 		}
 
@@ -276,14 +330,18 @@ fun EventForm(
 				onClick = {
 					val result = validateEvent(event)
 					validationStatus = result
-					if (event.title.isNotBlank() && validationStatus.first == SaveValidationStatus.OK) onSave()
+					if (event.title.isNotBlank() && !endDateTooFarInFuture && validationStatus.first == SaveValidationStatus.OK) {
+						onSave()
+					}
 				}
 			)
 		}
 
 		// JakeType keyboard covers the bottom of the form, when a text field is focused, so add some
 		// padding to avoid it.
-		Box(modifier = Modifier.fillMaxWidth().height(Dimens.JAKE_TYPE_PADDING))
+		Box(modifier = Modifier
+			.fillMaxWidth()
+			.height(Dimens.JAKE_TYPE_PADDING))
 
 		PopupInvalidForm(validationStatus) { validationStatus = it }
 	}

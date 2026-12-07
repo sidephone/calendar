@@ -22,18 +22,19 @@
 
 	<string name="event_form_title_add">Add Event</string>
 	<string name="event_form_title_edit">Edit Event</string>
-	<string name="event_form_address">Add Address</string>
-	<string name="event_form_all_day">All Day (%1$s)</string>
+	<string name="event_form_address">Address</string>
+	<string name="event_form_all_day">All Day</string>
 	<string name="event_form_all_day_starts_at">All-day events start at 00:00.</string>
 	<string name="event_form_cancel">Cancel</string>
+	<string name="event_form_error_end_date_too_far_in_future">End date is too far in the future.</string>
 	<string name="event_form_error_event_in_the_past">Event start cannot be in the past (%1$s).</string>
 	<string name="event_form_error_reminder_in_the_past">Reminders cannot be in the past (%1$s).</string>
 	<string name="event_form_show_more_options">More Options</string>
-	<string name="event_form_description">Add Description</string>
+	<string name="event_form_description">Description</string>
 	<string name="event_form_start_time">Start Time</string>
 	<string name="event_form_end_date">End Date</string>
 	<string name="event_form_end_time">End Time</string>
-	<string name="event_form_title">Add Title</string>
+	<string name="event_form_title">Title</string>
 	<string name="event_form_save">Save</string>
 
 	<string name="layout_auto">Auto keypad detection selected.</string>

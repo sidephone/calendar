@@ -47,8 +47,10 @@ private fun Int.toFieldValue(leadingZero: Boolean, digitCount: Int): TextFieldVa
 }
 
 /**
- * Digit input for numbers up to "max".
+ * Digit input for numbers between "min" and "max".
  *
+ * @param min lowest allowed value. Intermediate input below it is tolerated while typing, but a full
+ *   field or a commit clamps the value up to it. Must be <= [max].
  * @param maxDigits number of digits (zero-padded) when [leadingZero] is true, e.g. 2 for "07", 4 for "0042".
  *   Ignored when [leadingZero] is false, since the digit count then comes from [max].
  */
@@ -59,6 +61,7 @@ fun DigitField(
 	maxFirstDigit: Int = 9,
 	leadingZero: Boolean = true,
 	maxDigits: Int = 2,
+	min: Int = 0,
 	focusRequester: FocusRequester,
 	textColor: Color,
 	inputBackgroundColor: Color,
@@ -94,7 +97,7 @@ fun DigitField(
 	fun commit() {
 		if (!dirty) return
 		dirty = false
-		val n = (value.text.toIntOrNull() ?: number).coerceIn(0, max)
+		val n = (value.text.toIntOrNull() ?: number).coerceIn(min, max)
 		value = n.toFieldValue(leadingZero, digitCount)
 		fresh = true
 		onCommit(n)
@@ -151,9 +154,14 @@ fun DigitField(
 				cursor = digits.length
 			}
 
-			if (digits.length == digitCount && digits.toInt() > max) {
-				digits = max.toString()
-				cursor = digits.length
+			// A full-length entry can't be extended any further, so clamp it into [min, max] right away.
+			if (digits.length == digitCount) {
+				val n = digits.toInt()
+				val clamped = n.coerceIn(min, max)
+				if (clamped != n) {
+					digits = if (leadingZero) clamped.toString().padStart(digitCount, '0') else clamped.toString()
+					cursor = digits.length
+				}
 			}
 
 			value = TextFieldValue(digits, TextRange(cursor))
