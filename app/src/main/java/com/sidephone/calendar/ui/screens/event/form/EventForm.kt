@@ -149,7 +149,7 @@ fun EventForm(
 			)
 
 			FormDateField(
-				titleResId = R.string.event_form_end_Date,
+				titleResId = R.string.event_form_end_date,
 				day = event.endDate.dayOfMonth,
 				month = event.endDate.monthValue,
 				year = event.endDate.year,
