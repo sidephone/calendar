@@ -41,13 +41,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 
-private fun Int.toFieldValue(leadingZero: Boolean): TextFieldValue {
-	val text = if (leadingZero) "%02d".format(this) else toString()
+private fun Int.toFieldValue(leadingZero: Boolean, digitCount: Int): TextFieldValue {
+	val text = if (leadingZero) toString().padStart(digitCount, '0') else toString()
 	return TextFieldValue(text, TextRange(text.length))
 }
 
 /**
- * Digit input for numbers up to "max".
+ * Digit input for numbers between "min" and "max".
+ *
+ * @param min lowest allowed value. Intermediate input below it is tolerated while typing, but a full
+ *   field or a commit clamps the value up to it. Must be <= [max].
+ * @param maxDigits number of digits (zero-padded) when [leadingZero] is true, e.g. 2 for "07", 4 for "0042".
+ *   Ignored when [leadingZero] is false, since the digit count then comes from [max].
  */
 @Composable
 fun DigitField(
@@ -55,6 +60,8 @@ fun DigitField(
 	max: Int,
 	maxFirstDigit: Int = 9,
 	leadingZero: Boolean = true,
+	maxDigits: Int = 2,
+	min: Int = 0,
 	focusRequester: FocusRequester,
 	textColor: Color,
 	inputBackgroundColor: Color,
@@ -69,9 +76,9 @@ fun DigitField(
 	onConfirm: () -> Unit,
 	onFilled: (() -> Unit)? = onNext,
 ) {
-	val digitCount = if (leadingZero) 2 else max.toString().length
+	val digitCount = if (leadingZero) maxDigits else max.toString().length
 
-	var value by remember { mutableStateOf(number.toFieldValue(leadingZero)) }
+	var value by remember { mutableStateOf(number.toFieldValue(leadingZero, digitCount)) }
 	var focused by remember { mutableStateOf(false) }
 	var dirty by remember { mutableStateOf(false) }
 	// leadingZero = false only: true until the first edit after focus/commit, so that the first
@@ -84,14 +91,14 @@ fun DigitField(
 	val focus = LocalFocusManager.current
 
 	LaunchedEffect(number, syncTick) {
-		if (value.text.toIntOrNull() != number) value = number.toFieldValue(leadingZero)
+		if (value.text.toIntOrNull() != number) value = number.toFieldValue(leadingZero, digitCount)
 	}
 
 	fun commit() {
 		if (!dirty) return
 		dirty = false
-		val n = (value.text.toIntOrNull() ?: number).coerceIn(0, max)
-		value = n.toFieldValue(leadingZero)
+		val n = (value.text.toIntOrNull() ?: number).coerceIn(min, max)
+		value = n.toFieldValue(leadingZero, digitCount)
 		fresh = true
 		onCommit(n)
 		syncTick++
@@ -136,6 +143,7 @@ fun DigitField(
 
 			if (leadingZero) {
 				// T9 convenience: "5" can only mean 05 for hours (or 6-9 for minutes).
+				// Only applies when the first digit can't start a valid number (never for years: maxFirstDigit = 9).
 				if (inserted && digits.length == 1 && digits[0].digitToInt() > maxFirstDigit) {
 					digits = "0$digits"
 					cursor = 2
@@ -146,9 +154,14 @@ fun DigitField(
 				cursor = digits.length
 			}
 
-			if (digits.length == digitCount && digits.toInt() > max) {
-				digits = max.toString()
-				cursor = digits.length
+			// A full-length entry can't be extended any further, so clamp it into [min, max] right away.
+			if (digits.length == digitCount) {
+				val n = digits.toInt()
+				val clamped = n.coerceIn(min, max)
+				if (clamped != n) {
+					digits = if (leadingZero) clamped.toString().padStart(digitCount, '0') else clamped.toString()
+					cursor = digits.length
+				}
 			}
 
 			value = TextFieldValue(digits, TextRange(cursor))
@@ -157,7 +170,7 @@ fun DigitField(
 
 			val digitsNum = if (digits.isEmpty()) 0 else digits.toLong()
 			val filled =
-				if (leadingZero) digits.length == 2 && cursor == 2
+				if (leadingZero) digits.length == digitCount && cursor == digitCount
 				else cursor == digits.length &&
 						(digits.length == digitCount || digitsNum * 10 > max)
 

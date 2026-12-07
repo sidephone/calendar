@@ -10,6 +10,8 @@ import java.time.ZoneId
 
 class Settings(context: Context) {
 	companion object {
+		const val EVENT_DAYS_MAX = 14L // prevents filling up the database with too long events
+
 		val REMINDER_CATCH_UP_LIMIT: Duration = Duration.ofHours(12) // reminders older than this are not shown late
 		const val REMINDER_DEFAULT = 15 // minutes before
 		const val REMINDER_EARLY_TOLERANCE = 5L // seconds

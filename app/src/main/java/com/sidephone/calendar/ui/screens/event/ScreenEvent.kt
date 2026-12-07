@@ -1,11 +1,8 @@
 package com.sidephone.calendar.ui.screens.event
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,8 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import com.sidephone.calendar.R
 import com.sidephone.calendar.core.Calendar
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.EventForm
@@ -44,24 +39,13 @@ fun ScreenEvent(
 		}
 	}
 
-	Column(modifier = modifier.fillMaxSize().padding(Dimens.FORM_INPUT_SPACING)) {
-		Text(
-			style = MaterialTheme.typography.titleLarge,
-			modifier = Modifier.padding(vertical = Dimens.FORM_INPUT_SPACING),
-			text = stringResource(
-				if (eventId == 0L) R.string.event_form_title_add
-				else R.string.event_form_title_edit
-			)
+	draft?.let { event ->
+		EventForm(
+			modifier = modifier.fillMaxSize().padding(Dimens.FORM_INPUT_SPACING),
+			event = event,
+			onChange = { draft = it },
+			onSave = { calendar.saveEvent(event); onBack() },
+			onCancel = { onBack() },
 		)
-
-		draft?.let { event ->
-			EventForm(
-				modifier = Modifier,
-				event = event,
-				onChange = { draft = it },
-				onSave = { calendar.saveEvent(event); onBack() },
-				onCancel = { onBack() },
-			)
-		}
 	}
 }
