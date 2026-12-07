@@ -2,6 +2,7 @@ package com.sidephone.calendar.ui.screens.calendar
 
 
 import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,10 +30,13 @@ fun ScreenCalendar(
 	calendar: Calendar,
 	isTouchOn: Boolean,
 	keypadOverride: Keypad.Layout,
+	onBack: () -> Unit,
 	onHelp: () -> Unit,
 	isDeleteEventShown: Boolean,
 	onDeleteEventDismissed: () -> Unit,
 ) {
+	BackHandler(enabled = true) { onBack() }
+
 	var isSidebarVisible by remember { mutableStateOf(false) }
 
 	Column(modifier = modifier.fillMaxSize()) {

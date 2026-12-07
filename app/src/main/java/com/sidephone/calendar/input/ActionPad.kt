@@ -109,7 +109,6 @@ class ActionPad(private val settings: Settings, inputManager: InputManager) : Ke
 		keyActions[KeyEvent.KEYCODE_DEL] = Action.CONFIRM_DELETE
 		keyActions[KeyEvent.KEYCODE_ENTER] = Action.OK
 		keyActions[KeyEvent.KEYCODE_E] = Action.ZOOM_OUT
-		keyActions[KeyEvent.KEYCODE_U] = Action.ZOOM_IN
 		keyActions[KeyEvent.KEYCODE_ALT_LEFT] = Action.PREVIOUS_PAGE
 		keyActions[KeyEvent.KEYCODE_SHIFT_LEFT] = Action.NEXT_PAGE
 
@@ -120,7 +119,6 @@ class ActionPad(private val settings: Settings, inputManager: InputManager) : Ke
 
 		// T9 common
 		keyActions[KeyEvent.KEYCODE_1] = Action.ZOOM_OUT
-		keyActions[KeyEvent.KEYCODE_3] = Action.ZOOM_IN
 		keyActions[KeyEvent.KEYCODE_STAR] = Action.PREVIOUS_PAGE
 		keyActions[KeyEvent.KEYCODE_POUND] = Action.NEXT_PAGE
 
@@ -143,7 +141,6 @@ class ActionPad(private val settings: Settings, inputManager: InputManager) : Ke
 		// Gamepad
 		keyActions[KeyEvent.KEYCODE_BUTTON_START] = Action.OK
 		keyActions[KeyEvent.KEYCODE_BUTTON_X] = Action.ZOOM_OUT
-		keyActions[KeyEvent.KEYCODE_BUTTON_Y] = Action.ZOOM_IN
 		keyActions[KeyEvent.KEYCODE_BUTTON_A] = Action.PREVIOUS_PAGE
 		keyActions[KeyEvent.KEYCODE_BUTTON_B] = Action.NEXT_PAGE
 	}
@@ -154,7 +151,6 @@ class ActionPad(private val settings: Settings, inputManager: InputManager) : Ke
 
 		keyActions[KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE] = Action.OK
 		keyActions[KeyEvent.KEYCODE_DPAD_LEFT] = Action.ZOOM_OUT
-		keyActions[KeyEvent.KEYCODE_DPAD_RIGHT] = Action.ZOOM_IN
 		keyActions[KeyEvent.KEYCODE_TAB] = Action.PREVIOUS_PAGE
 		keyActions[KeyEvent.KEYCODE_ENTER] = Action.NEXT_PAGE
 
