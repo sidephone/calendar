@@ -198,7 +198,7 @@ fun EventForm(
 					end = start
 				}
 
-				if (event.startTime != null && event.endTime != null && event.endTime.isBefore(event.startTime)) {
+				if (event.startTime != null && event.endTime != null && event.endTime.isBefore(event.startTime) && !end.isAfter(start)) {
 					end = start.plus(1, java.time.temporal.ChronoUnit.DAYS)
 				}
 
