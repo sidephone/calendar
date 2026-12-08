@@ -32,6 +32,7 @@ import com.sidephone.calendar.ui.screens.event.form.reminder.FormReminderField
 import com.sidephone.calendar.ui.screens.event.form.validation.PopupInvalidForm
 import com.sidephone.calendar.ui.screens.event.form.validation.SaveValidationStatus
 import com.sidephone.calendar.ui.screens.event.form.validation.validateEvent
+import com.sidephone.calendar.ui.screens.event.util.generateSaneEventTimes
 import com.sidephone.calendar.ui.theme.DISABLED_ALPHA
 import com.sidephone.calendar.ui.theme.Dimens
 import java.time.DateTimeException
@@ -50,11 +51,14 @@ fun EventForm(
 	var showMoreOptions by remember { mutableStateOf(false) }
 	var validationStatus: Triple<SaveValidationStatus, String, Int> by remember { mutableStateOf(Triple(SaveValidationStatus.OK, "", 0)) }
 
+	val (defaultStartTime, defaultEndTime, _) = generateSaneEventTimes(event.startDate)
+
 	var isAllDay by remember { mutableStateOf(event.startTime == null) }
-	var startHour by remember { mutableIntStateOf(event.startTime?.hour ?: 9) }
-	var startMinute by remember { mutableIntStateOf(event.startTime?.minute ?: 0) }
-	var endHour by remember { mutableIntStateOf(event.endTime?.hour ?: 10) }
-	var endMinute by remember { mutableIntStateOf(event.endTime?.minute ?: 0) }
+	var startHour by remember { mutableIntStateOf(event.startTime?.hour ?: defaultStartTime.hour) }
+	var startMinute by remember { mutableIntStateOf(event.startTime?.minute ?: defaultStartTime.minute) }
+	var endHour by remember { mutableIntStateOf(event.endTime?.hour ?: defaultEndTime.hour) }
+	var endMinute by remember { mutableIntStateOf(event.endTime?.minute ?: defaultEndTime.minute) }
+
 	var endDateTooFarInFuture by remember { mutableStateOf(event.endDate.isAfter(event.startDate.plusDays(Settings.EVENT_DAYS_MAX))) }
 
 	val errorColor = MaterialTheme.colorScheme.error
