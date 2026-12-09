@@ -1,7 +1,7 @@
 package com.sidephone.calendar.ui.screens.event.form.validation
 
 import com.sidephone.calendar.db.Event
-import com.sidephone.calendar.ui.screens.event.form.reminder.ReminderUnit
+import com.sidephone.calendar.ui.screens.event.form.components.reminder.ReminderUnit
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter

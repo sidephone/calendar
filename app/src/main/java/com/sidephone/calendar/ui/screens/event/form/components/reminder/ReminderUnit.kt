@@ -1,4 +1,4 @@
-package com.sidephone.calendar.ui.screens.event.form.reminder
+package com.sidephone.calendar.ui.screens.event.form.components.reminder
 
 import androidx.annotation.StringRes
 import com.sidephone.calendar.R

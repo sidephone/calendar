@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.sidephone.calendar.R
 import com.sidephone.calendar.core.events.EventOccurrence
 import com.sidephone.calendar.ui.screens.calendar.util.toLocaleFormat
-import com.sidephone.calendar.ui.screens.event.form.reminder.ReminderUnit
+import com.sidephone.calendar.ui.screens.event.form.components.reminder.ReminderUnit
 import com.sidephone.calendar.ui.theme.Dimens
 
 @Composable

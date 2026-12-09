@@ -1,4 +1,4 @@
-package com.sidephone.calendar.ui.screens.event.form
+package com.sidephone.calendar.ui.screens.event.form.components.basic
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
