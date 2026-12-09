@@ -1,5 +1,6 @@
 package com.sidephone.calendar.db
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
@@ -31,6 +32,7 @@ data class Event(
 	val freq: EventRecurrence.Freq = EventRecurrence.Freq.NONE,
 	val interval: Int = 1, // every N days/weeks/months/years
 	val weekdays: Int = 0, // WEEKLY only: bit 0 = Mon ... bit 6 = Sun; 0 = weekday of startDate
+	@ColumnInfo(defaultValue = "0") val monthWeek: Int = 0,   // MONTHLY only: 0 = same day of month; 1..4 = nth weekday; -1 = last weekday
 	val untilDate: LocalDate? = null, // last allowed START date of an occurrence
 	val maxOccurrences: Int? = null,
 	val reminders: List<Int> = emptyList(), // minutes before start; applies to every occurrence
@@ -44,6 +46,9 @@ data class Event(
 		require(maxOccurrences == null || maxOccurrences >= 1) { "maxOccurrences must be >= 1" }
 		if (freq == EventRecurrence.Freq.WEEKLY) {
 			require(weekdays in 0..0b1111111) { "weekdays must use bits 0..6" }
+		}
+		if (freq == EventRecurrence.Freq.MONTHLY) {
+			require(monthWeek in -1..4) { "monthWeek must be between -1 and 4" }
 		}
 		if (startTime != null && endTime != null && endDate == startDate) {
 			require(!endTime.isBefore(startTime)) { "endTime must not be before startTime on the same day" }

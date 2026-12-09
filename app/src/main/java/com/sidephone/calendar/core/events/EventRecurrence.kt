@@ -7,6 +7,7 @@ import java.time.LocalDate
 import java.time.MonthDay
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
 
 object EventRecurrence {
 	enum class Freq { NONE, DAILY, WEEKLY, MONTHLY, YEARLY }
@@ -21,9 +22,11 @@ object EventRecurrence {
 			Freq.WEEKLY -> weekly(e, step)
 			Freq.MONTHLY -> generateSequence(0L) { it + 1 }.mapNotNull { k ->
 				val ym = YearMonth.from(start).plusMonths(k * step)
-				// Months without that day (e.g. the 31st) are skipped, as in iCalendar
-				if (start.dayOfMonth <= ym.lengthOfMonth()) ym.atDay(start.dayOfMonth) else null
-			}
+				when (e.monthWeek) {
+					0 -> if (start.dayOfMonth <= ym.lengthOfMonth()) ym.atDay(start.dayOfMonth) else null
+					else -> ym.atDay(1).with(TemporalAdjusters.dayOfWeekInMonth(e.monthWeek, start.dayOfWeek))
+				}
+			}.filter { !it.isBefore(start) }
 
 			Freq.YEARLY -> generateSequence(0L) { it + 1 }.mapNotNull { k ->
 				val year = (start.year + k * step).toInt()

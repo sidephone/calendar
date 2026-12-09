@@ -1,6 +1,7 @@
 package com.sidephone.calendar.db
 
 import android.content.Context
+import androidx.room3.AutoMigration
 import androidx.room3.ColumnTypeConverters
 import androidx.room3.Database
 import androidx.room3.Room
@@ -8,7 +9,14 @@ import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 
 
-@Database(entities = [Event::class, EventOverride::class], version = 1, exportSchema = true)
+@Database(
+	autoMigrations = [
+		AutoMigration(from = 1, to = 2)
+  ],
+	entities = [Event::class, EventOverride::class],
+	version = 2,
+	exportSchema = true
+)
 @ColumnTypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
 	companion object {
