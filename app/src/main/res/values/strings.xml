@@ -76,7 +76,11 @@
 	<string name="repeat_option_yearly">years</string>
 	<string name="repeat_option_yearly_no_selection">yearly</string>
 	<string name="repeat_monthly_on_date">on %1$d</string>
-	<string name="repeat_monthly_on_day_of_week">@string/repeat_monthly_on_date</string> <!-- could differ in translations -->
+	<string name="repeat_monthly_on_same_day_first_week">on the first %1$s</string> <!-- e.g. on the first Friday -->
+	<string name="repeat_monthly_on_same_day_second_week">on the second %1$s</string>
+	<string name="repeat_monthly_on_same_day_third_week">on the third %1$s</string>
+	<string name="repeat_monthly_on_same_day_fourth_week">on the fourth %1$s</string>
+	<string name="repeat_monthly_on_same_day_last_week">on the last %1$s</string>
 	<string name="repeat_weekly_on_days_of_week">Days of week</string>
 	<string name="repeat_end">End</string>
 	<string name="repeat_end_never">Never</string>

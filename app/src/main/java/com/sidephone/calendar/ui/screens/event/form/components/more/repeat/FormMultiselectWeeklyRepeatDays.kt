@@ -14,7 +14,7 @@ import com.sidephone.calendar.R
 import com.sidephone.calendar.db.Event
 
 @Composable
-fun FormMultiselectWeekdayRepeat(
+fun FormMultiselectWeeklyRepeatDays(
 	modifier: Modifier = Modifier,
 	textColor: Color,
 	event: Event,

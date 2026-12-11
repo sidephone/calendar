@@ -5,8 +5,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.sidephone.calendar.core.events.EventRecurrence
 import com.sidephone.calendar.db.Event
+import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.FormDropDownMonthlyRepeatDays
 import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.FormDropDownRepeatFrequency
-import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.FormMultiselectWeekdayRepeat
+import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.FormMultiselectWeeklyRepeatDays
 
 @Composable
 fun FormSectionRepeat(event: Event, textColor: Color, onChange: (Event) -> Unit) {
@@ -20,18 +21,11 @@ fun FormSectionRepeat(event: Event, textColor: Color, onChange: (Event) -> Unit)
 	)
 
 	if (event.freq == EventRecurrence.Freq.WEEKLY) {
-		FormMultiselectWeekdayRepeat(
-			modifier = Modifier,
-			textColor = textColor,
-			event = event,
-			onChange = onChange
-		)
+		FormMultiselectWeeklyRepeatDays(modifier = Modifier, textColor = textColor, event = event, onChange = onChange)
 	}
 
 	if (event.freq == EventRecurrence.Freq.MONTHLY) {
-		// Repeat on:
-		// * <current date>
-		// * <current day of week>
+		FormDropDownMonthlyRepeatDays(modifier = Modifier, textColor = textColor, event = event, onChange = onChange)
 	}
 
 	// Ends
