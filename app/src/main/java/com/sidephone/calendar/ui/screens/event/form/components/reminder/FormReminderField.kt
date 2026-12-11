@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.sidephone.calendar.R
 import com.sidephone.calendar.Settings
 import com.sidephone.calendar.ui.components.IconButton
@@ -78,11 +77,11 @@ fun FormReminderField(
 					onConfirm = { unitFocus.requestFocus() },
 				)
 			}
-			Spacer(Modifier.width(8.dp))
+			Spacer(Modifier.width(Dimens.FORM_INPUT_SPACING))
 		}
 
 		// Unit dropdown
-		UnitSelector(
+		ReminderUnitSelector(
 			unit = unit,
 			focusRequester = unitFocus,
 			onPrev = { if (unit != ReminderUnit.AT_EVENT) inputFocus.requestFocus() },

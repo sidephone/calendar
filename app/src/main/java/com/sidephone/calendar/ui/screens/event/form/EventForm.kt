@@ -28,7 +28,7 @@ import com.sidephone.calendar.ui.screens.event.form.components.FormFieldEndTime
 import com.sidephone.calendar.ui.screens.event.form.components.FormFieldStartTime
 import com.sidephone.calendar.ui.screens.event.form.components.FormFieldTitle
 import com.sidephone.calendar.ui.screens.event.form.components.FormHeader
-import com.sidephone.calendar.ui.screens.event.form.components.FormSectionRepeat
+import com.sidephone.calendar.ui.screens.event.form.more.FormSectionRepeat
 import com.sidephone.calendar.ui.screens.event.form.components.FormSwitchAllDay
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormCategory
 import com.sidephone.calendar.ui.screens.event.form.components.reminder.FormRemindersList
@@ -115,7 +115,7 @@ fun EventForm(
 
 		FormButtonMoreOptions(showMoreOptions) { showMoreOptions = !showMoreOptions }
 		if (showMoreOptions) {
-			FormSectionRepeat(event) { onChange(it) }
+			FormSectionRepeat(event, textColor) { onChange(it) }
 			FormFieldDescription(event, onChange, highlightColor, textColor)
 			FormFieldAddress(event, onChange, highlightColor, textColor)
 		}

@@ -64,6 +64,25 @@
 	<string name="reminder_option_days_before">days before</string>
 	<string name="reminder_option_day_before">day before</string>
 
+	<string name="repeat_title">Repeat every</string>
+	<string name="repeat_title_no_selection">Repeat</string>
+	<string name="repeat_option_none" translatable="false">--</string>
+	<string name="repeat_option_daily">days</string>
+	<string name="repeat_option_daily_no_selection">daily</string>
+	<string name="repeat_option_weekly">weeks</string>
+	<string name="repeat_option_weekly_no_selection">weekly</string>
+	<string name="repeat_option_monthly">months</string>
+	<string name="repeat_option_monthly_no_selection">monthly</string>
+	<string name="repeat_option_yearly">years</string>
+	<string name="repeat_option_yearly_no_selection">yearly</string>
+	<string name="repeat_monthly_on_date">on %1$d</string>
+	<string name="repeat_monthly_on_day_of_week">@string/repeat_monthly_on_date</string> <!-- could differ in translations -->
+	<string name="repeat_weekly_on_days_of_week">Days of week</string>
+	<string name="repeat_end">End</string>
+	<string name="repeat_end_never">Never</string>
+	<string name="repeat_end_date">On</string>
+	<string name="repeat_end_count">After N times</string>
+
 	<string name="notification_event">%1$s at %2$s</string>
 	<string name="notification_event_now">Now</string>
 	<string name="notification_event_today">Today at %1$s</string>

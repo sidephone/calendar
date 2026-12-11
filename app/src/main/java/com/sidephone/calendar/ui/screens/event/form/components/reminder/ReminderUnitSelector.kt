@@ -9,7 +9,7 @@ import com.sidephone.calendar.ui.theme.Dimens
 
 
 @Composable
-internal fun UnitSelector(
+internal fun ReminderUnitSelector(
 	modifier: Modifier = Modifier,
 	unit: ReminderUnit,
 	focusRequester: FocusRequester,
