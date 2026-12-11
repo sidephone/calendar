@@ -1,4 +1,4 @@
-package com.sidephone.calendar.ui.screens.event.form.more
+package com.sidephone.calendar.ui.screens.event.form.components.more.repeat
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable

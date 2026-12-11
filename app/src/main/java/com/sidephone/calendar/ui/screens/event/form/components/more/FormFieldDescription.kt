@@ -1,4 +1,4 @@
-package com.sidephone.calendar.ui.screens.event.form.components
+package com.sidephone.calendar.ui.screens.event.form.components.more
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color

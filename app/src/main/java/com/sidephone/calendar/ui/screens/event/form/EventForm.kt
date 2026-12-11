@@ -21,14 +21,14 @@ import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.FormActionButtons
 import com.sidephone.calendar.ui.screens.event.form.components.FormButtonAddReminder
 import com.sidephone.calendar.ui.screens.event.form.components.FormButtonMoreOptions
-import com.sidephone.calendar.ui.screens.event.form.components.FormFieldAddress
-import com.sidephone.calendar.ui.screens.event.form.components.FormFieldDescription
+import com.sidephone.calendar.ui.screens.event.form.components.more.FormFieldAddress
+import com.sidephone.calendar.ui.screens.event.form.components.more.FormFieldDescription
 import com.sidephone.calendar.ui.screens.event.form.components.FormFieldEndDate
 import com.sidephone.calendar.ui.screens.event.form.components.FormFieldEndTime
 import com.sidephone.calendar.ui.screens.event.form.components.FormFieldStartTime
 import com.sidephone.calendar.ui.screens.event.form.components.FormFieldTitle
 import com.sidephone.calendar.ui.screens.event.form.components.FormHeader
-import com.sidephone.calendar.ui.screens.event.form.more.FormSectionRepeat
+import com.sidephone.calendar.ui.screens.event.form.components.more.FormSectionRepeat
 import com.sidephone.calendar.ui.screens.event.form.components.FormSwitchAllDay
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormCategory
 import com.sidephone.calendar.ui.screens.event.form.components.reminder.FormRemindersList
