@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.sidephone.calendar.R
 import com.sidephone.calendar.core.events.EventRecurrence
+import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.components.timeField.DigitField
 import com.sidephone.calendar.ui.theme.Dimens
 
@@ -38,7 +39,8 @@ fun FormDropDownRepeatFrequency(
 	frequency: EventRecurrence.Freq,
 	interval: Int,
 	textColor: Color,
-	onChange: (frequency: EventRecurrence.Freq, interval: Int) -> Unit,
+	event: Event,
+	onChange: (event: Event) -> Unit,
 ) {
 	val inputFocus = remember { FocusRequester() }
 	val unitFocus = remember { FocusRequester() }
@@ -77,7 +79,7 @@ fun FormDropDownRepeatFrequency(
 				height = Dimens.FORM_TIME_FIELD_HEIGHT,
 				// Event requires interval >= 1; if the user typed 0, report 1. When the parent
 				// keeps the value it already had, DigitField re-syncs its text to it.
-				onCommit = { onChange(frequency, it.coerceAtLeast(1)) },
+				onCommit = { onChange(event.copy(freq = frequency, interval = it.coerceAtLeast(1))) },
 				onPrev = null,
 				onNext = { unitFocus.requestFocus() },
 				onConfirm = { unitFocus.requestFocus() },
@@ -94,7 +96,10 @@ fun FormDropDownRepeatFrequency(
 			onNext = { },
 			onSelect = { new ->
 				// "Does not repeat" resets the interval, so no stale "every 5" survives
-				onChange(new.frequency, if (new == RepeatUnit.NONE) 1 else amount)
+				onChange(event.copy(
+					freq = new.frequency,
+					interval = if (new == RepeatUnit.NONE) 1 else amount
+				))
 			},
 		)
 	}

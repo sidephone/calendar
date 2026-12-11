@@ -15,13 +15,16 @@ fun FormSectionRepeat(event: Event, textColor: Color, onChange: (Event) -> Unit)
 		frequency = event.freq,
 		interval = event.interval,
 		textColor = textColor,
-		onChange = { freq, interval -> onChange(event.copy(freq = freq, interval = interval)) }
+		event = event,
+		onChange = onChange
 	)
 
 	if (event.freq == EventRecurrence.Freq.WEEKLY) {
 		FormMultiselectWeekdayRepeat(
 			modifier = Modifier,
-			textColor = textColor
+			textColor = textColor,
+			event = event,
+			onChange = onChange
 		)
 	}
 

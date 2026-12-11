@@ -11,9 +11,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.sidephone.calendar.R
+import com.sidephone.calendar.db.Event
 
 @Composable
-fun FormMultiselectWeekdayRepeat(modifier: Modifier = Modifier, textColor: Color) {
+fun FormMultiselectWeekdayRepeat(
+	modifier: Modifier = Modifier,
+	textColor: Color,
+	event: Event,
+	onChange: (Event) -> Unit
+) {
 	Column(
 		modifier = modifier.fillMaxWidth(),
 	) {
