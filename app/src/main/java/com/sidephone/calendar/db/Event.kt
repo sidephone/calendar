@@ -6,6 +6,7 @@ import androidx.room3.Index
 import androidx.room3.PrimaryKey
 import com.sidephone.calendar.Settings
 import com.sidephone.calendar.core.events.EventRecurrence
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
@@ -37,8 +38,15 @@ data class Event(
 	val maxOccurrences: Int? = null,
 	val reminders: List<Int> = emptyList(), // minutes before start; applies to every occurrence
 ) {
+	companion object {
+		// Bit of [day] in Event.weekdays: bit 0 = Monday ... bit 6 = Sunday.
+		fun dayBit(day: DayOfWeek): Int = 1 shl (day.value - 1)
+	}
+
+
 	// Length of the event in days, minus one (0 = single day)
 	val spanDays: Long get() = ChronoUnit.DAYS.between(startDate, endDate)
+
 
 	init {
 		require(!endDate.isBefore(startDate)) { "endDate must not be before startDate" }
@@ -54,5 +62,29 @@ data class Event(
 			require(!endTime.isBefore(startTime)) { "endTime must not be before startTime on the same day" }
 		}
 		require(reminders.all { it in 0..Settings.REMINDER_MAX_MINUTES }) { "reminder out of range" }
+	}
+
+
+
+	fun toggleWeeklyRepeatDay(day: DayOfWeek, on: Boolean): Triple<Int, LocalDate, LocalDate> {
+		val newMask =
+			if (on) weekdays or dayBit(day)
+			else weekdays and dayBit(day).inv()
+
+		val first = generateSequence(startDate) { it.plusDays(1) }
+			.take(7)
+			.first { newMask and dayBit(it.dayOfWeek) != 0 }
+
+		// startDate moved forward to the first selected weekday (on or after it)
+		// endDate moves by the same amount so the length of the event is kept
+		val shift = ChronoUnit.DAYS.between(startDate, first)
+		return Triple(newMask, first, endDate.plusDays(shift))
+	}
+
+
+	fun weeklyRepeatDaySelected(day: DayOfWeek): Boolean {
+		// 0 means "same weekday as startDate" in the recurrence code, so show it that way
+		val mask = if (weekdays == 0) dayBit(startDate.dayOfWeek) else weekdays
+		return mask and dayBit(day) != 0
 	}
 }
