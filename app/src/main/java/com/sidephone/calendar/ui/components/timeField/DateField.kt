@@ -73,12 +73,15 @@ fun DateField(
 
 	Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
 		// Title
-		Text(
-			modifier = Modifier.weight(1f),
-			text = stringResource(titleResId),
-			style = MaterialTheme.typography.titleMedium,
-			color = labelTextColor,
-		)
+
+		if (titleResId != 0) {
+			Text(
+				modifier = Modifier.weight(1f),
+				text = stringResource(titleResId),
+				style = MaterialTheme.typography.titleMedium,
+				color = labelTextColor,
+			)
+		}
 
 		// Keep the fields in reading order (and D-pad left/right consistent) in RTL.
 		CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {

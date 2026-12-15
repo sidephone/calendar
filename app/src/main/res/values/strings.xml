@@ -81,11 +81,12 @@
 	<string name="repeat_monthly_on_same_day_third_week">on the third %1$s</string>
 	<string name="repeat_monthly_on_same_day_fourth_week">on the fourth %1$s</string>
 	<string name="repeat_monthly_on_same_day_last_week">on the last %1$s</string>
-	<string name="repeat_weekly_on_days_of_week">Days of week</string>
-	<string name="repeat_end">End</string>
-	<string name="repeat_end_never">Never</string>
-	<string name="repeat_end_date">On</string>
-	<string name="repeat_end_count">After N times</string>
+	<string name="repeat_weekly_on_days_of_week">On days of week</string>
+	<string name="repeat_end_title">End</string>
+	<string name="repeat_end_never">never</string>
+	<string name="repeat_end_date">on</string>
+	<string name="repeat_end_count">after</string>
+	<string name="repeat_end_count_times">times.</string>
 
 	<string name="notification_event">%1$s at %2$s</string>
 	<string name="notification_event_now">Now</string>

@@ -8,11 +8,11 @@ import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.FormDropDownMonthlyRepeatDays
 import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.FormDropDownRepeatFrequency
 import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.FormMultiselectWeeklyRepeatDays
+import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.end.FormRepeatEnd
 
 @Composable
 fun FormSectionRepeat(event: Event, textColor: Color, onChange: (Event) -> Unit) {
 	FormDropDownRepeatFrequency(
-		modifier = Modifier,
 		frequency = event.freq,
 		interval = event.interval,
 		textColor = textColor,
@@ -28,9 +28,7 @@ fun FormSectionRepeat(event: Event, textColor: Color, onChange: (Event) -> Unit)
 		FormDropDownMonthlyRepeatDays(modifier = Modifier, textColor = textColor, event = event, onChange = onChange)
 	}
 
-	// Ends
-	// * never
-	// * on <date>
-	// * after <n repeats>
-
+	if (event.freq != EventRecurrence.Freq.NONE) {
+		FormRepeatEnd(modifier = Modifier, textColor = textColor, event = event, onChange = onChange)
+	}
 }

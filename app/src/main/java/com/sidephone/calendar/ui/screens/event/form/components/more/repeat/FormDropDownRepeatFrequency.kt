@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.sidephone.calendar.R
 import com.sidephone.calendar.core.events.EventRecurrence
 import com.sidephone.calendar.db.Event
@@ -35,7 +37,6 @@ private const val MAX_INTERVAL = 99
  */
 @Composable
 fun FormDropDownRepeatFrequency(
-	modifier: Modifier = Modifier,
 	frequency: EventRecurrence.Freq,
 	interval: Int,
 	textColor: Color,
@@ -50,7 +51,14 @@ fun FormDropDownRepeatFrequency(
 	val amount = interval.coerceIn(1, MAX_INTERVAL)
 
 	Row(
-		modifier = modifier.fillMaxWidth(),
+		modifier = Modifier
+			.fillMaxWidth()
+			.padding(
+				top = Dimens.FORM_INPUT_SPACING,
+				bottom = 0.dp,
+				start = Dimens.FORM_INPUT_SPACING,
+				end = Dimens.FORM_INPUT_SPACING
+			),
 		verticalAlignment = Alignment.CenterVertically
 	) {
 		Text(

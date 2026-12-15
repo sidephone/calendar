@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.sidephone.calendar.R
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDayChip
+import com.sidephone.calendar.ui.theme.Dimens
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 
@@ -43,8 +45,15 @@ fun FormMultiselectWeeklyRepeatDays(
 	}
 
 	Column(
-		modifier = modifier.fillMaxWidth(),
-		verticalArrangement = Arrangement.spacedBy(4.dp),
+		modifier = modifier
+			.fillMaxWidth()
+			.padding(
+				top = 0.dp,
+				bottom = Dimens.FORM_INPUT_SPACING,
+				start = Dimens.FORM_INPUT_SPACING,
+				end = Dimens.FORM_INPUT_SPACING,
+			),
+		verticalArrangement = Arrangement.spacedBy(Dimens.FORM_INPUT_SPACING / 2),
 	) {
 		Text(
 			style = MaterialTheme.typography.titleMedium,
@@ -54,7 +63,7 @@ fun FormMultiselectWeeklyRepeatDays(
 
 		Row(
 			modifier = Modifier.fillMaxWidth(),
-			horizontalArrangement = Arrangement.spacedBy(4.dp),
+			horizontalArrangement = Arrangement.spacedBy(Dimens.FORM_INPUT_SPACING / 2),
 			verticalAlignment = Alignment.CenterVertically
 		) {
 			for ((day, label, description) in days) {
