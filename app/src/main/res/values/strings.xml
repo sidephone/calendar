@@ -86,7 +86,7 @@
 	<string name="repeat_end_never">never</string>
 	<string name="repeat_end_date">on</string>
 	<string name="repeat_end_count">after</string>
-	<string name="repeat_end_count_times">times.</string>
+	<string name="repeat_end_count_times">times</string>
 
 	<string name="notification_event">%1$s at %2$s</string>
 	<string name="notification_event_now">Now</string>

@@ -3,7 +3,6 @@ package com.sidephone.calendar.ui.screens.event.form.components.more.repeat.end
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -16,10 +15,10 @@ import com.sidephone.calendar.ui.theme.Dimens
 internal fun FormDropDownRepeatEnd(
 	modifier: Modifier = Modifier,
 	endType: RepeatEndUnit,
-	onChange: (RepeatEndUnit) -> Unit
+	onChange: (RepeatEndUnit) -> Unit,
+	focusRequester: FocusRequester,
+	onNext: () -> Unit
 ) {
-	val focus = remember { FocusRequester() }
-
 	Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
 		FormLabel(strResId = R.string.repeat_end_title)
 
@@ -27,7 +26,8 @@ internal fun FormDropDownRepeatEnd(
 			modifier = Modifier.padding(horizontal = Dimens.FORM_INPUT_SPACING),
 			current = endType,
 			entries = RepeatEndUnit.entries,
-			focusRequester = focus,
+			focusRequester = focusRequester,
+			onNext = onNext,
 			onSelect = onChange
 		)
 	}

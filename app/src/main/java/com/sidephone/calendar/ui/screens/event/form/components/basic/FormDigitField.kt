@@ -16,8 +16,8 @@ fun FormDigitField(
 	min: Int = 0,
 	focusRequester: FocusRequester,
 	onCommit: (Int) -> Unit,
-	onPrev: (() -> Unit)?,
-	onNext: (() -> Unit)?,
+	onPrev: (() -> Unit)? = null,
+	onNext: (() -> Unit)? = null,
 	onConfirm: () -> Unit,
 	onFilled: (() -> Unit)? = onNext,
 ) {
