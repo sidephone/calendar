@@ -14,7 +14,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE.txt) 
 Calendar icons created by [Icon home - Flaticon](https://www.flaticon.com/free-icons/calendar).
 
 ## TODO
-- Recurring events (+ make sure to edit and delete each occurrence separately)
-- Multi-day events (+ display them correctly on the day grid)
+- Recurring events
+  - Ensure navigation with all keypads
+  - Fine-tune input height
+  - "Repeat monthly" does not fit on the screen
+  - End
+- Sync with Google
 - Sync with Proton?
-- Sync with Google?
