@@ -3,6 +3,7 @@ package com.sidephone.calendar.ui.screens.event.form.components.basic
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import com.sidephone.calendar.ui.components.Chip
 import com.sidephone.calendar.ui.theme.Dimens
 
@@ -12,6 +13,9 @@ fun FormDayChip(
 	label: String,
 	description: String,
 	selected: Boolean,
+	focusRequester: FocusRequester,
+	onPrev: (() -> Unit)? = null,
+	onNext: (() -> Unit)? = null,
 	onToggle: (Boolean) -> Unit,
 ) {
 	val colors = MaterialTheme.colorScheme
@@ -20,12 +24,15 @@ fun FormDayChip(
 		label = label,
 		description = description,
 		selected = selected,
+		focusRequester = focusRequester,
 		textColor = colors.onSurface,
 		textColorSelected = colors.onSecondary,
 		background = colors.surface,
 		backgroundSelected = colors.secondary,
 		borderColor = colors.outline,
 		borderRadius = Dimens.FORM_INPUT_BORDER_RADIUS,
+		onPrev = onPrev,
+		onNext = onNext,
 		onToggle = onToggle
 	)
 }

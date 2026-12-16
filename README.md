@@ -15,7 +15,6 @@ Calendar icons created by [Icon home - Flaticon](https://www.flaticon.com/free-i
 
 ## TODO
 - Recurring events
-  - Ensure navigation with all keypads
   - End
 - Sync with Google
 - Sync with Proton?
