@@ -38,6 +38,7 @@ import com.sidephone.calendar.ui.theme.Dimens
 
 interface DropDownEntry {
 	val label: Int
+	val labelArgs: List<Any> get() = emptyList()
 }
 
 
@@ -95,7 +96,7 @@ fun <T : DropDownEntry> DropDown(
 				.padding(horizontal = labelSpacing),
 			verticalAlignment = Alignment.CenterVertically
 		) {
-			Text(text = stringResource(current.label), color = textColor)
+			Text(text = current.text(), color = textColor)
 			Text(text = " ▾", color = textColor)
 		}
 
@@ -120,7 +121,7 @@ fun <T : DropDownEntry> DropDown(
 						disabledLeadingIconColor = borderColor,
 						disabledTrailingIconColor = borderColor,
 					),
-					text = { Text(stringResource(u.label)) },
+					text = { Text(u.text()) },
 					onClick = {
 						if (expanded) onSelect(u)
 						expanded = false
@@ -130,3 +131,9 @@ fun <T : DropDownEntry> DropDown(
 		}
 	}
 }
+
+
+@Composable
+fun DropDownEntry.text(): String =
+    if (labelArgs.isEmpty()) stringResource(label)
+    else stringResource(label, *labelArgs.toTypedArray())

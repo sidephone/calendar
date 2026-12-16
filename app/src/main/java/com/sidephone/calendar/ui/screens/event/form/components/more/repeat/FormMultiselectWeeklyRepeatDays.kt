@@ -75,7 +75,12 @@ fun FormMultiselectWeeklyRepeatDays(
 					textColor = textColor,
 					onToggle = {
 						val (newMask, first, endDate) = event.toggleWeeklyRepeatDay(day, it)
-						onChange(event.copy(weekdays = newMask, startDate = first, endDate = endDate))
+						onChange(event.copy(
+							weekdays = newMask,
+							startDate = first,
+							endDate = endDate,
+							monthWeek = MonthlyRepeatUnit.monthWeekFor(first, event.monthWeek)
+						))
 					},
 				)
 			}
