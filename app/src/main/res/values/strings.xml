@@ -64,8 +64,8 @@
 	<string name="reminder_option_days_before">days before</string>
 	<string name="reminder_option_day_before">day before</string>
 
-	<string name="repeat_title">Repeat every</string>
-	<string name="repeat_title_no_selection">Repeat</string>
+	<string name="repeat_title">Repeat</string>
+	<string name="repeat_every">Every</string>
 	<string name="repeat_option_none" translatable="false">--</string>
 	<string name="repeat_option_daily">days</string>
 	<string name="repeat_option_daily_no_selection">daily</string>

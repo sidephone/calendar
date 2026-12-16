@@ -3,6 +3,7 @@ package com.sidephone.calendar.ui.screens.event.form
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -110,12 +111,13 @@ fun EventForm(
 
 		FormButtonMoreOptions(showMoreOptions) { showMoreOptions = !showMoreOptions }
 		if (showMoreOptions) {
-			FormSectionRepeat(event) { onChange(it) }
 			FormFieldDescription(event, onChange)
 			FormFieldAddress(event, onChange)
+			FormSectionRepeat(event) { onChange(it) }
 		}
 
 		// cancel / save
+		Spacer(Modifier.height(Dimens.FORM_INPUT_SPACING))
 		FormActionButtons(
 			event = event,
 			endDateTooFarInFuture = endDateTooFarInFuture,

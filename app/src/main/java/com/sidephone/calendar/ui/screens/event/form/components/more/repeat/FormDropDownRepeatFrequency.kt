@@ -1,10 +1,12 @@
 package com.sidephone.calendar.ui.screens.event.form.components.more.repeat
 
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -16,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.sidephone.calendar.R
 import com.sidephone.calendar.core.events.EventRecurrence
 import com.sidephone.calendar.db.Event
+import com.sidephone.calendar.ui.screens.event.form.components.basic.FormCategory
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDigitField
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormLabel
 import com.sidephone.calendar.ui.theme.Dimens
@@ -46,54 +49,64 @@ fun FormDropDownRepeatFrequency(
 	val unit = RepeatUnit.from(frequency)
 	val amount = interval.coerceIn(1, MAX_INTERVAL)
 
-	Row(
-		modifier = Modifier
-			.fillMaxWidth()
-			.padding(
+	Column(modifier = Modifier.fillMaxWidth()) {
+		if (unit != RepeatUnit.NONE) {
+			FormCategory(titleResId = R.string.repeat_title)
+			Spacer(Modifier.height(Dimens.FORM_INPUT_SPACING))
+		}
+
+		Row(
+			modifier = Modifier
+				.fillMaxWidth()
+				.padding(
 				top = Dimens.FORM_INPUT_SPACING,
 				bottom = 0.dp,
 				start = Dimens.FORM_INPUT_SPACING,
 				end = Dimens.FORM_INPUT_SPACING
 			),
-		verticalAlignment = Alignment.CenterVertically
-	) {
-		FormLabel(
-			modifier = Modifier.weight(1f),
-			strResId = if (unit == RepeatUnit.NONE) R.string.repeat_title_no_selection
-			else R.string.repeat_title,
-		)
+			verticalAlignment = Alignment.CenterVertically
+		) {
 
-		// Amount (hidden for "does not repeat")
-		if (unit != RepeatUnit.NONE) {
-			FormDigitField(
-				number = amount,
-				max = MAX_INTERVAL,
-				leadingZero = false,
-				focusRequester = inputFocus,
-				// Event requires interval >= 1; if the user typed 0, report 1. When the parent
-				// keeps the value it already had, DigitField re-syncs its text to it.
-				onCommit = { onChange(event.copy(freq = frequency, interval = it.coerceAtLeast(1))) },
-				onPrev = null,
-				onNext = { unitFocus.requestFocus() },
-				onConfirm = { unitFocus.requestFocus() },
+			FormLabel(
+				modifier = Modifier.weight(1f),
+				strResId = if (unit == RepeatUnit.NONE) R.string.repeat_title
+				else R.string.repeat_every
 			)
-			Spacer(Modifier.width(Dimens.FORM_INPUT_SPACING))
-		}
 
-		// Unit dropdown
-		RepeatUnitSelector(
-			modifier = Modifier.defaultMinSize(minWidth = Dimens.FORM_TIME_FIELD_WIDTH),
-			unit = unit,
-			focusRequester = unitFocus,
-			onPrev = { if (unit != RepeatUnit.NONE) inputFocus.requestFocus() },
-			onNext = { },
-			onSelect = { new ->
-				// "Does not repeat" resets the interval, so no stale "every 5" survives
-				onChange(event.copy(
-					freq = new.frequency,
-					interval = if (new == RepeatUnit.NONE) 1 else amount
-				))
-			},
-		)
+			// Amount (hidden for "does not repeat")
+			if (unit != RepeatUnit.NONE) {
+				FormDigitField(
+					number = amount,
+					max = MAX_INTERVAL,
+					leadingZero = false,
+					focusRequester = inputFocus,
+					// Event requires interval >= 1; if the user typed 0, report 1. When the parent
+					// keeps the value it already had, DigitField re-syncs its text to it.
+					onCommit = { onChange(event.copy(freq = frequency, interval = it.coerceAtLeast(1))) },
+					onPrev = null,
+					onNext = { unitFocus.requestFocus() },
+					onConfirm = { unitFocus.requestFocus() },
+				)
+				Spacer(Modifier.width(Dimens.FORM_INPUT_SPACING))
+			}
+
+			// Unit dropdown
+			RepeatUnitSelector(
+				modifier = Modifier.defaultMinSize(minWidth = Dimens.FORM_TIME_FIELD_WIDTH),
+				unit = unit,
+				focusRequester = unitFocus,
+				onPrev = { if (unit != RepeatUnit.NONE) inputFocus.requestFocus() },
+				onNext = { },
+				onSelect = { new ->
+					// "Does not repeat" resets the interval, so no stale "every 5" survives
+					onChange(
+						event.copy(
+							freq = new.frequency,
+							interval = if (new == RepeatUnit.NONE) 1 else amount
+						)
+					)
+				},
+			)
+		}
 	}
 }
