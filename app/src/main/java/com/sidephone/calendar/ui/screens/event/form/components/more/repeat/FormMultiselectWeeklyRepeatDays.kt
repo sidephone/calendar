@@ -78,7 +78,7 @@ fun FormMultiselectWeeklyRepeatDays(
 						chipsFocus[nextChip].requestFocus()
 					},
 					onToggle = {
-						val (newMask, first, endDate) = event.toggleWeeklyRepeatDay(day, it)
+						val (newMask, first, endDate) = event.toggleWeeklyRepeatDay(day, it) ?: return@FormDayChip
 						onChange(event.copy(
 							weekdays = newMask,
 							startDate = first,

@@ -66,14 +66,16 @@ data class Event(
 
 
 
-	fun toggleWeeklyRepeatDay(day: DayOfWeek, on: Boolean): Triple<Int, LocalDate, LocalDate> {
+	fun toggleWeeklyRepeatDay(day: DayOfWeek, on: Boolean): Triple<Int, LocalDate, LocalDate>? {
 		val newMask =
 			if (on) weekdays or dayBit(day)
 			else weekdays and dayBit(day).inv()
 
 		val first = generateSequence(startDate) { it.plusDays(1) }
 			.take(7)
-			.first { newMask and dayBit(it.dayOfWeek) != 0 }
+			.firstOrNull { newMask and dayBit(it.dayOfWeek) != 0 }
+
+		if (first == null) return null
 
 		// startDate moved forward to the first selected weekday (on or after it)
 		// endDate moves by the same amount so the length of the event is kept
