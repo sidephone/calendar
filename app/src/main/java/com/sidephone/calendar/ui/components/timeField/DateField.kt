@@ -57,7 +57,6 @@ fun DateField(
 	borderRadius: Dp,
 	inputSpacing: Dp,
 	inputWidth: Dp,
-	inputHeight: Dp,
 	onDateChange: (day: Int, month: Int, year: Int) -> Unit,
 	onDone: () -> Unit = {},
 ) {
@@ -120,7 +119,6 @@ fun DateField(
 						selectedBorderColor = selectedBorderColor,
 						borderRadius = borderRadius,
 						width = if (unit == DateUnit.Year) inputWidth * 1.6f else inputWidth,
-						height = inputHeight,
 						onCommit = {
 							when (unit) {
 								DateUnit.Day -> onDateChange(it, month, year)

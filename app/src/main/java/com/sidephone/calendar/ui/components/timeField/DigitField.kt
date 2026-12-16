@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -69,7 +68,6 @@ fun DigitField(
 	selectedBorderColor: Color,
 	borderRadius: Dp,
 	width: Dp,
-	height: Dp,
 	onCommit: (Int) -> Unit,
 	onPrev: (() -> Unit)?,
 	onNext: (() -> Unit)?,
@@ -192,7 +190,6 @@ fun DigitField(
 		),
 		modifier = Modifier
 			.width(width)
-			.height(height)
 			.focusRequester(focusRequester)
 			.onFocusChanged {
 				focused = it.isFocused

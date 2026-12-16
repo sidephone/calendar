@@ -33,7 +33,6 @@ fun FormDateField(
 		borderRadius = Dimens.FORM_INPUT_BORDER_RADIUS,
 		inputSpacing = Dimens.FORM_INPUT_SPACING,
 		inputWidth = Dimens.FORM_TIME_FIELD_WIDTH,
-		inputHeight = Dimens.FORM_TIME_FIELD_HEIGHT,
 		onDateChange = onDateChange,
 		onDone = onDone
 	)

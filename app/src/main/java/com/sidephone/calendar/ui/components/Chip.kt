@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -36,7 +35,6 @@ fun Chip(
 	backgroundSelected: Color,
 	borderColor: Color,
 	borderRadius: Dp,
-	height: Dp,
 	onToggle: (Boolean) -> Unit,
 ) {
 	var focused by remember { mutableStateOf(false) }
@@ -53,7 +51,6 @@ fun Chip(
 	Box(
 		contentAlignment = Alignment.Center,
 		modifier = modifier
-			.height(height)
 			.background(if (selected) backgroundSelected else background, shape)
 			.border(BorderStroke(if (focused) 2.dp else 1.dp, borderColor), shape)
 			.onFocusChanged { focused = it.isFocused }

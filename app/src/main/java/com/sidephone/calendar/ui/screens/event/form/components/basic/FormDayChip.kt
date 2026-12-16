@@ -26,7 +26,6 @@ fun FormDayChip(
 		backgroundSelected = colors.secondary,
 		borderColor = colors.outline,
 		borderRadius = Dimens.FORM_INPUT_BORDER_RADIUS,
-		height = Dimens.FORM_TIME_FIELD_HEIGHT,
 		onToggle = onToggle
 	)
 }

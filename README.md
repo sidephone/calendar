@@ -16,7 +16,6 @@ Calendar icons created by [Icon home - Flaticon](https://www.flaticon.com/free-i
 ## TODO
 - Recurring events
   - Ensure navigation with all keypads
-  - Fine-tune input height
   - "Repeat monthly" does not fit on the screen
   - End
 - Sync with Google

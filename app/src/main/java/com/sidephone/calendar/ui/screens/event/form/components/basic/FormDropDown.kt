@@ -29,6 +29,7 @@ internal fun <T : DropDownEntry> FormDropDown(
 		borderColor = MaterialTheme.colorScheme.outline,
 		highlightedBorderColor = MaterialTheme.colorScheme.secondary,
 		labelSpacing = Dimens.FORM_INPUT_SPACING,
+		borderRadius = Dimens.FORM_INPUT_BORDER_RADIUS,
 		focusRequester = focusRequester,
 		onPrev = onPrev,
 		onNext = onNext,

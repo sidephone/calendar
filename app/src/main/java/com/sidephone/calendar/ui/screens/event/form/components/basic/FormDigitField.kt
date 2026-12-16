@@ -35,7 +35,6 @@ fun FormDigitField(
 		selectedBorderColor = MaterialTheme.colorScheme.secondary,
 		borderRadius = Dimens.FORM_INPUT_BORDER_RADIUS,
 		width = Dimens.FORM_TIME_FIELD_WIDTH,
-		height = Dimens.FORM_TIME_FIELD_HEIGHT,
 		onCommit = onCommit,
 		onPrev = onPrev,
 		onNext = onNext,
