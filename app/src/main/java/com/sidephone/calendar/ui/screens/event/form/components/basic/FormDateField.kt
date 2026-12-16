@@ -29,7 +29,7 @@ fun FormDateField(
 		inputTextColor = MaterialTheme.colorScheme.onSurface,
 		inputBackgroundColor = MaterialTheme.colorScheme.surface,
 		borderColor = MaterialTheme.colorScheme.outline,
-		selectedBorderColor = MaterialTheme.colorScheme.primary,
+		selectedBorderColor = MaterialTheme.colorScheme.secondary,
 		borderRadius = Dimens.FORM_INPUT_BORDER_RADIUS,
 		inputSpacing = Dimens.FORM_INPUT_SPACING,
 		inputWidth = Dimens.FORM_TIME_FIELD_WIDTH,

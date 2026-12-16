@@ -6,7 +6,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.sidephone.calendar.R
 import com.sidephone.calendar.Settings
@@ -18,7 +17,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 @Composable
-fun FormFieldEndDate(event: Event, endDateTooFarInFuture: Boolean, errorColor: Color, onChange: (Event, Boolean) -> Unit) {
+fun FormFieldEndDate(event: Event, endDateTooFarInFuture: Boolean, onChange: (Event, Boolean) -> Unit) {
 	FormDateField(
 		titleResId = R.string.event_form_end_date,
 		day = event.endDate.dayOfMonth,
@@ -65,7 +64,7 @@ fun FormFieldEndDate(event: Event, endDateTooFarInFuture: Boolean, errorColor: C
 				.padding(horizontal = Dimens.FORM_INPUT_SPACING)
 				.fillMaxWidth(),
 			style = MaterialTheme.typography.bodyLarge,
-			color = errorColor,
+			color = MaterialTheme.colorScheme.error,
 			text = stringResource(R.string.event_form_error_end_date_too_far_in_future)
 		)
 	}

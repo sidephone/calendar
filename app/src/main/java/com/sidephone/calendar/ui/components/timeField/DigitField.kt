@@ -237,7 +237,7 @@ fun DigitField(
 				}
 			}
 			.background(inputBackgroundColor, RoundedCornerShape(borderRadius))
-			.border(BorderStroke(if (focused) 3.dp else 1.dp, borderColor), RoundedCornerShape(borderRadius)),
+			.border(BorderStroke(if (focused) 2.dp else 1.dp, borderColor), RoundedCornerShape(borderRadius)),
 		decorationBox = { inner -> Box(contentAlignment = Alignment.Center) { inner() } },
 	)
 }

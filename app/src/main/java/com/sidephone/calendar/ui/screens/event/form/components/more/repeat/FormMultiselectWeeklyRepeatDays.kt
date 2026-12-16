@@ -5,19 +5,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sidephone.calendar.R
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDayChip
+import com.sidephone.calendar.ui.screens.event.form.components.basic.FormLabel
 import com.sidephone.calendar.ui.theme.Dimens
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
@@ -26,7 +23,6 @@ import java.time.temporal.WeekFields
 @Composable
 fun FormMultiselectWeeklyRepeatDays(
 	modifier: Modifier = Modifier,
-	textColor: Color,
 	event: Event,
 	onChange: (Event) -> Unit
 ) {
@@ -55,11 +51,7 @@ fun FormMultiselectWeeklyRepeatDays(
 			),
 		verticalArrangement = Arrangement.spacedBy(Dimens.FORM_INPUT_SPACING / 2),
 	) {
-		Text(
-			style = MaterialTheme.typography.titleMedium,
-			text = stringResource(R.string.repeat_weekly_on_days_of_week),
-			color = textColor
-		)
+		FormLabel(strResId = R.string.repeat_weekly_on_days_of_week)
 
 		Row(
 			modifier = Modifier.fillMaxWidth(),
@@ -72,7 +64,6 @@ fun FormMultiselectWeeklyRepeatDays(
 					label = label,
 					description = description,
 					selected = event.weeklyRepeatDaySelected(day),
-					textColor = textColor,
 					onToggle = {
 						val (newMask, first, endDate) = event.toggleWeeklyRepeatDay(day, it)
 						onChange(event.copy(

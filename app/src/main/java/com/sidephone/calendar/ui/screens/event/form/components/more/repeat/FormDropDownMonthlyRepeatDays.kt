@@ -4,23 +4,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import com.sidephone.calendar.db.Event
-import com.sidephone.calendar.ui.components.DropDown
+import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDropDown
 import com.sidephone.calendar.ui.theme.Dimens
 
 @Composable
 fun FormDropDownMonthlyRepeatDays(
 	modifier: Modifier = Modifier,
-	textColor: Color,
 	event: Event,
 	onChange: (Event) -> Unit
 ) {
@@ -50,17 +47,10 @@ fun FormDropDownMonthlyRepeatDays(
 		verticalAlignment = Alignment.CenterVertically,
 		horizontalArrangement = Arrangement.End
 	) {
-		DropDown(
+		FormDropDown(
 			current = current,
 			entries = options,
-			textColor = textColor,
-			backgroundColor = MaterialTheme.colorScheme.surface,
-			borderColor = MaterialTheme.colorScheme.outline,
-			highlightedBorderColor = MaterialTheme.colorScheme.primary,
-			labelSpacing = Dimens.FORM_INPUT_SPACING,
 			focusRequester = focus,
-			onPrev = { },
-			onNext = { },
 			onSelect = { option -> onChange(event.copy(monthWeek = option.monthWeek)) }
 		)
 	}

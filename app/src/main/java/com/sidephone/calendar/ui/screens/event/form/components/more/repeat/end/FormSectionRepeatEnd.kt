@@ -9,12 +9,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.theme.Dimens
 
 @Composable
-fun FormRepeatEnd(modifier: Modifier = Modifier, textColor: Color, event: Event, onChange: (Event) -> Unit) {
+fun FormRepeatEnd(modifier: Modifier = Modifier, event: Event, onChange: (Event) -> Unit) {
 
 	var endType by remember { mutableStateOf(RepeatEndUnit.NEVER) }
 
@@ -25,7 +24,6 @@ fun FormRepeatEnd(modifier: Modifier = Modifier, textColor: Color, event: Event,
 	) {
 		FormDropDownRepeatEnd(
 			modifier = modifier,
-			textColor = textColor,
 			endType = endType,
 			onChange = { newEndType ->
 				endType = newEndType

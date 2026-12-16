@@ -55,7 +55,7 @@ fun Chip(
 		modifier = modifier
 			.height(height)
 			.background(if (selected) backgroundSelected else background, shape)
-			.border(BorderStroke(if (focused) 3.dp else 1.dp, borderColor), shape)
+			.border(BorderStroke(if (focused) 2.dp else 1.dp, borderColor), shape)
 			.onFocusChanged { focused = it.isFocused }
 			.semantics { contentDescription = description }
 			// toggleable is focusable, and also reacts to OK / Enter / D-pad center

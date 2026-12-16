@@ -76,7 +76,7 @@ fun <T : DropDownEntry> DropDown(
 				.height(Dimens.FORM_TIME_FIELD_HEIGHT)
 				.background(backgroundColor, shape)
 				.border(
-					width = 1.dp,
+					width = if (focused) 2.dp else 1.dp,
 					color = if (focused) highlightedBorderColor else borderColor,
 					shape = shape
 				)
