@@ -37,12 +37,15 @@ fun FormRepeatEnd(modifier: Modifier = Modifier, event: Event, onChange: (Event)
 					timesFocus.requestFocus()
 				}
 			},
-			onChange = { newEndType ->
+onChange = { newEndType ->
 				endType = newEndType
-
-				if (endType == RepeatEndUnit.NEVER) {
-					onChange(event.copy(untilDate = null, maxOccurrences = null))
-				}
+				onChange(
+					when (newEndType) {
+						RepeatEndUnit.NEVER -> event.copy(untilDate = null, maxOccurrences = null)
+						RepeatEndUnit.ON_DATE -> event.copy(untilDate = event.untilDate ?: event.endDate, maxOccurrences = null)
+						RepeatEndUnit.AFTER_N -> event.copy(untilDate = null, maxOccurrences = event.maxOccurrences ?: 1)
+					}
+				)
 			}
 		)
 
