@@ -9,8 +9,8 @@ import com.sidephone.calendar.R
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormButtonPrimary
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormButtonSecondary
-import com.sidephone.calendar.ui.screens.event.form.validation.SaveValidationStatus
-import com.sidephone.calendar.ui.screens.event.form.validation.validateEvent
+import com.sidephone.calendar.ui.screens.event.form.util.SaveValidationStatus
+import com.sidephone.calendar.ui.screens.event.form.util.validateEvent
 import com.sidephone.calendar.ui.theme.Dimens
 
 

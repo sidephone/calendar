@@ -1,4 +1,4 @@
-package com.sidephone.calendar.ui.screens.event.form.validation
+package com.sidephone.calendar.ui.screens.event.form.util
 
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.reminder.ReminderUnit

@@ -32,8 +32,8 @@ import com.sidephone.calendar.ui.screens.event.form.components.more.FormFieldAdd
 import com.sidephone.calendar.ui.screens.event.form.components.more.FormFieldDescription
 import com.sidephone.calendar.ui.screens.event.form.components.more.FormSectionRepeat
 import com.sidephone.calendar.ui.screens.event.form.components.reminder.FormRemindersList
-import com.sidephone.calendar.ui.screens.event.form.validation.PopupInvalidForm
-import com.sidephone.calendar.ui.screens.event.form.validation.SaveValidationStatus
+import com.sidephone.calendar.ui.screens.event.form.components.FormPopupInvalidEvent
+import com.sidephone.calendar.ui.screens.event.form.util.SaveValidationStatus
 import com.sidephone.calendar.ui.theme.Dimens
 
 
@@ -132,6 +132,6 @@ fun EventForm(
 			.fillMaxWidth()
 			.height(Dimens.JAKE_TYPE_PADDING))
 
-		PopupInvalidForm(validationStatus) { validationStatus = it }
+		FormPopupInvalidEvent(validationStatus) { validationStatus = it }
 	}
 }
