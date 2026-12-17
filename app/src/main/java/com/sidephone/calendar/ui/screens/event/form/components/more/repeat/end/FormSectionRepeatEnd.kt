@@ -15,7 +15,6 @@ import com.sidephone.calendar.ui.theme.Dimens
 
 @Composable
 fun FormRepeatEnd(modifier: Modifier = Modifier, event: Event, onChange: (Event) -> Unit) {
-
 	var endType by remember { mutableStateOf(RepeatEndUnit.from(event)) }
 
 	val dropdownFocus = remember { FocusRequester() }
@@ -48,7 +47,7 @@ fun FormRepeatEnd(modifier: Modifier = Modifier, event: Event, onChange: (Event)
 		)
 
 		if (endType == RepeatEndUnit.ON_DATE) {
-			FormFieldRepeatEndDate(event = event, focusRequester = dateFocus, onPrev = { dropdownFocus.requestFocus() })
+			FormFieldRepeatEndDate(event = event, focusRequester = dateFocus, onPrev = { dropdownFocus.requestFocus() }, onChange = onChange)
 		} else if (endType == RepeatEndUnit.AFTER_N) {
 			FormFieldRepeatEndTimes(event = event, focusRequester = timesFocus, onPrev = { dropdownFocus.requestFocus() }, onChange = onChange)
 		}

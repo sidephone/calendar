@@ -54,7 +54,7 @@ fun FormFieldEndDate(event: Event, endDateTooFarInFuture: Boolean, onChange: (Ev
 				event.copy(endDate = LocalDate.of(end.year, end.monthValue, end.dayOfMonth)),
 				end.isAfter(maxEnd)
 			)
-		}
+		},
 	)
 
 	// end date error

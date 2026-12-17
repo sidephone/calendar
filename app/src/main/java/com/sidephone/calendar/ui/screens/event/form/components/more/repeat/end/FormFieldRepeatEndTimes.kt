@@ -21,7 +21,7 @@ fun FormFieldRepeatEndTimes(event: Event, focusRequester: FocusRequester, onPrev
 		min = 1,
 		focusRequester = focusRequester,
 		onPrev = onPrev,
-		onCommit = { onChange(event.copy(maxOccurrences = it)) },
+		onCommit = { onChange(event.copy(maxOccurrences = it, untilDate = null)) },
 		onConfirm = { },
 	)
 
