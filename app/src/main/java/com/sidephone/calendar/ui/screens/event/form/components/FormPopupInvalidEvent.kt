@@ -13,15 +13,6 @@ fun FormPopupInvalidEvent(
 ) {
 
 	when (validationStatus.first) {
-		SaveValidationStatus.EVENT_IN_THE_PAST -> {
-			CalendarPopup(
-				titleResId = R.string.error,
-				body = stringResource(R.string.event_form_error_event_in_the_past, validationStatus.second),
-				cancelButtonResId = android.R.string.ok,
-				onDismiss = { onDismiss(Triple(SaveValidationStatus.OK, "", 0)) }
-			)
-		}
-
 		SaveValidationStatus.REMINDER_IN_THE_PAST -> {
 			CalendarPopup(
 				titleResId = R.string.error,
