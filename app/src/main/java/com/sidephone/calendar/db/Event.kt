@@ -67,9 +67,13 @@ data class Event(
 
 
 	fun toggleWeeklyRepeatDay(day: DayOfWeek, on: Boolean): Triple<Int, LocalDate, LocalDate>? {
+		// if editing for the first time, preserve the "today" selection (weekdays == 0), instead of
+		// overriding it with the first day the user clicks
+		val currentMask = if (weekdays == 0) dayBit(startDate.dayOfWeek) else weekdays
+
 		val newMask =
-			if (on) weekdays or dayBit(day)
-			else weekdays and dayBit(day).inv()
+			if (on) currentMask or dayBit(day)
+			else currentMask and dayBit(day).inv()
 
 		val first = generateSequence(startDate) { it.plusDays(1) }
 			.take(7)

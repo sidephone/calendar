@@ -37,7 +37,7 @@ fun FormRepeatEnd(modifier: Modifier = Modifier, event: Event, onChange: (Event)
 					timesFocus.requestFocus()
 				}
 			},
-onChange = { newEndType ->
+			onChange = { newEndType ->
 				endType = newEndType
 				onChange(
 					when (newEndType) {
