@@ -2,13 +2,13 @@ package com.sidephone.calendar.ui.screens.event.form.components.basic
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -23,17 +23,15 @@ import androidx.compose.ui.text.input.ImeAction
 fun FormTextField(
 	titleResId: Int,
 	value: String,
-	onValueChange: (String) -> Unit,
 	singleLine: Boolean,
-	outlineColor: Color,
-	cursorColor: Color,
+	onValueChange: (String) -> Unit,
 ) {
 	OutlinedTextField(
 		modifier = Modifier.fillMaxWidth().dpadFocusNavigation(),
 		colors = OutlinedTextFieldDefaults.colors(
-			focusedBorderColor = outlineColor,
-			focusedLabelColor = outlineColor,
-			cursorColor = cursorColor
+			focusedBorderColor = MaterialTheme.colorScheme.secondary,
+			focusedLabelColor = MaterialTheme.colorScheme.secondary,
+			cursorColor = MaterialTheme.colorScheme.onBackground,
 		),
 		keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
 		value = value,

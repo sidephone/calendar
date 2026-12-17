@@ -32,7 +32,6 @@ fun TimeField(
 	borderRadius: Dp,
 	inputSpacing: Dp,
 	inputWidth: Dp,
-	inputHeight: Dp,
 	onTimeChange: (hour: Int, minute: Int) -> Unit,
 	onDone: () -> Unit = {},
 ) {
@@ -67,7 +66,6 @@ fun TimeField(
 					selectedBorderColor = selectedBorderColor,
 					borderRadius = borderRadius,
 					width = inputWidth,
-					height = inputHeight,
 					onCommit = { onTimeChange(it, minute) },
 					onPrev = null,
 					onNext = { minutesFocus.requestFocus() },
@@ -89,7 +87,6 @@ fun TimeField(
 					selectedBorderColor = selectedBorderColor,
 					borderRadius = borderRadius,
 					width = inputWidth,
-					height = inputHeight,
 					onCommit = { onTimeChange(hour, it) },
 					onPrev = { hoursFocus.requestFocus() },
 					onNext = null,

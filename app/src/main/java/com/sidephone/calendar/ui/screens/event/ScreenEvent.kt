@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import com.sidephone.calendar.core.Calendar
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.EventForm
+import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.MonthlyRepeatUnit
 import com.sidephone.calendar.ui.theme.Dimens
 import java.time.LocalDate
 
@@ -28,7 +29,10 @@ fun ScreenEvent(
 	// New event: a blank draft exists immediately. Edit: starts empty until loaded.
 	var draft by remember(eventId) {
 		val selectedDate = calendar.date.value.let { (year, month, day) -> LocalDate.of(year, month, day) }
-		mutableStateOf(if (eventId == 0L) Event(title = "", startDate = selectedDate) else null)
+		mutableStateOf(
+			if (eventId == 0L) Event(title = "", startDate = selectedDate, monthWeek = MonthlyRepeatUnit.monthWeekFor(selectedDate, 0))
+			else null
+		)
 	}
 
 	// Only runs for edits: fetch the saved event once and use it as the draft.

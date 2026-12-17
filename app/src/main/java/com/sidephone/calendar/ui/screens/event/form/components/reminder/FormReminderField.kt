@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -14,13 +13,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.sidephone.calendar.R
 import com.sidephone.calendar.Settings
-import com.sidephone.calendar.ui.components.IconButton
-import com.sidephone.calendar.ui.components.keypadClickable
-import com.sidephone.calendar.ui.components.timeField.DigitField
+import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDigitField
+import com.sidephone.calendar.ui.screens.event.form.components.basic.FormIconButton
 import com.sidephone.calendar.ui.theme.Dimens
 
 /**
@@ -60,29 +56,22 @@ fun FormReminderField(
 		if (unit != ReminderUnit.AT_EVENT) {
 			// key(unit): reset the field's internal state when the unit (and so its max) changes
 			key(unit) {
-				DigitField(
+				FormDigitField(
 					number = amount,
 					max = max,
 					leadingZero = false,
 					focusRequester = inputFocus,
-					textColor = MaterialTheme.colorScheme.onBackground,
-					inputBackgroundColor = MaterialTheme.colorScheme.surface,
-					borderColor = MaterialTheme.colorScheme.outline,
-					selectedBorderColor = MaterialTheme.colorScheme.primary,
-					borderRadius = Dimens.FORM_INPUT_BORDER_RADIUS,
-					width = Dimens.FORM_TIME_FIELD_WIDTH,
-					height = Dimens.FORM_TIME_FIELD_HEIGHT,
 					onCommit = { commit(it, unit) },
 					onPrev = null,
 					onNext = { unitFocus.requestFocus() },
 					onConfirm = { unitFocus.requestFocus() },
 				)
 			}
-			Spacer(Modifier.width(8.dp))
+			Spacer(Modifier.width(Dimens.FORM_INPUT_SPACING))
 		}
 
 		// Unit dropdown
-		UnitSelector(
+		ReminderUnitSelector(
 			unit = unit,
 			focusRequester = unitFocus,
 			onPrev = { if (unit != ReminderUnit.AT_EVENT) inputFocus.requestFocus() },
@@ -94,14 +83,10 @@ fun FormReminderField(
 			},
 		)
 
-		IconButton(
-			modifier = Modifier.keypadClickable(onClick = { onDeleteEntry() }),
+		FormIconButton(
 			focusRequester = deleteFocus,
 			imageIconResId = R.drawable.ic_delete,
-			accessibilityTitle = stringResource(R.string.reminder_delete),
-			color = MaterialTheme.colorScheme.onTertiary,
-			highlightColor = MaterialTheme.colorScheme.onTertiary,
-			highlightBackground = MaterialTheme.colorScheme.tertiary,
+			accessibilityTitleResId = R.string.reminder_delete,
 			onPrev = { unitFocus.requestFocus() },
 			onClick = { onDeleteEntry() }
 		)

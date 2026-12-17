@@ -3,12 +3,12 @@ package com.sidephone.calendar.ui.screens.event.form
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -21,8 +21,6 @@ import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.FormActionButtons
 import com.sidephone.calendar.ui.screens.event.form.components.FormButtonAddReminder
 import com.sidephone.calendar.ui.screens.event.form.components.FormButtonMoreOptions
-import com.sidephone.calendar.ui.screens.event.form.components.FormFieldAddress
-import com.sidephone.calendar.ui.screens.event.form.components.FormFieldDescription
 import com.sidephone.calendar.ui.screens.event.form.components.FormFieldEndDate
 import com.sidephone.calendar.ui.screens.event.form.components.FormFieldEndTime
 import com.sidephone.calendar.ui.screens.event.form.components.FormFieldStartTime
@@ -30,9 +28,12 @@ import com.sidephone.calendar.ui.screens.event.form.components.FormFieldTitle
 import com.sidephone.calendar.ui.screens.event.form.components.FormHeader
 import com.sidephone.calendar.ui.screens.event.form.components.FormSwitchAllDay
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormCategory
+import com.sidephone.calendar.ui.screens.event.form.components.more.FormFieldAddress
+import com.sidephone.calendar.ui.screens.event.form.components.more.FormFieldDescription
+import com.sidephone.calendar.ui.screens.event.form.components.more.FormSectionRepeat
 import com.sidephone.calendar.ui.screens.event.form.components.reminder.FormRemindersList
-import com.sidephone.calendar.ui.screens.event.form.validation.PopupInvalidForm
-import com.sidephone.calendar.ui.screens.event.form.validation.SaveValidationStatus
+import com.sidephone.calendar.ui.screens.event.form.components.FormPopupInvalidEvent
+import com.sidephone.calendar.ui.screens.event.form.util.SaveValidationStatus
 import com.sidephone.calendar.ui.theme.Dimens
 
 
@@ -54,10 +55,6 @@ fun EventForm(
 	var endMinute by remember { mutableIntStateOf(event.endTime?.minute ?: 0) }
 	var endDateTooFarInFuture by remember { mutableStateOf(event.endDate.isAfter(event.startDate.plusDays(Settings.EVENT_DAYS_MAX))) }
 
-	val errorColor = MaterialTheme.colorScheme.error
-	val highlightColor = MaterialTheme.colorScheme.secondary
-	val textColor = MaterialTheme.colorScheme.onBackground
-
 	Column(
 		modifier = modifier
 			.fillMaxSize()
@@ -66,7 +63,7 @@ fun EventForm(
 	) {
 
 		FormHeader(event)
-		FormFieldTitle(event, onChange, highlightColor, textColor)
+		FormFieldTitle(event, onChange)
 		FormSwitchAllDay(
 			event, isAllDay, startHour, startMinute, endHour, endMinute,
 			onChange = { allDay, event ->
@@ -100,7 +97,7 @@ fun EventForm(
 		}
 
 		FormFieldEndDate(
-			event, endDateTooFarInFuture, errorColor,
+			event, endDateTooFarInFuture,
 			onChange = { event, tooFarInTheFuture ->
 				endDateTooFarInFuture = tooFarInTheFuture
 				onChange(event)
@@ -114,11 +111,13 @@ fun EventForm(
 
 		FormButtonMoreOptions(showMoreOptions) { showMoreOptions = !showMoreOptions }
 		if (showMoreOptions) {
-			FormFieldDescription(event, onChange, highlightColor, textColor)
-			FormFieldAddress(event, onChange, highlightColor, textColor)
+			FormFieldDescription(event, onChange)
+			FormFieldAddress(event, onChange)
+			FormSectionRepeat(event) { onChange(it) }
 		}
 
 		// cancel / save
+		Spacer(Modifier.height(Dimens.FORM_INPUT_SPACING))
 		FormActionButtons(
 			event = event,
 			endDateTooFarInFuture = endDateTooFarInFuture,
@@ -133,6 +132,6 @@ fun EventForm(
 			.fillMaxWidth()
 			.height(Dimens.JAKE_TYPE_PADDING))
 
-		PopupInvalidForm(validationStatus) { validationStatus = it }
+		FormPopupInvalidEvent(validationStatus) { validationStatus = it }
 	}
 }

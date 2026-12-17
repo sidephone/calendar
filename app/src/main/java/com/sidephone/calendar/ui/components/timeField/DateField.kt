@@ -57,9 +57,11 @@ fun DateField(
 	borderRadius: Dp,
 	inputSpacing: Dp,
 	inputWidth: Dp,
-	inputHeight: Dp,
+	externalFocusRequester: FocusRequester? = null,
 	onDateChange: (day: Int, month: Int, year: Int) -> Unit,
 	onDone: () -> Unit = {},
+	onPrev: (() -> Unit)? = null,
+	onNext: (() -> Unit)? = null,
 ) {
 	val context = LocalContext.current
 	val configuration = LocalConfiguration.current
@@ -68,17 +70,25 @@ fun DateField(
 	val order = remember(configuration) { deviceDateOrder(context) }
 	val focusRequesters = remember { DateUnit.entries.associateWith { FocusRequester() } }
 
+	// The first field in reading order answers to the external requester, so that the parent can focus the date.
+	fun focusRequesterOf(unit: DateUnit): FocusRequester =
+		if (externalFocusRequester != null && unit == order.first()) externalFocusRequester
+		else focusRequesters.getValue(unit)
+
 	// The month can be 0 while the user is editing, which YearMonth rejects.
 	val maxDay = YearMonth.of(year, month.coerceIn(1, 12)).lengthOfMonth()
 
 	Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
 		// Title
-		Text(
-			modifier = Modifier.weight(1f),
-			text = stringResource(titleResId),
-			style = MaterialTheme.typography.titleMedium,
-			color = labelTextColor,
-		)
+
+		if (titleResId != 0) {
+			Text(
+				modifier = Modifier.weight(1f),
+				text = stringResource(titleResId),
+				style = MaterialTheme.typography.titleMedium,
+				color = labelTextColor,
+			)
+		}
 
 		// Keep the fields in reading order (and D-pad left/right consistent) in RTL.
 		CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -90,8 +100,12 @@ fun DateField(
 					val prev = order.getOrNull(index - 1)
 					val next = order.getOrNull(index + 1)
 
-					val onPrev = prev?.let { { focusRequesters.getValue(it).requestFocus() } }
-					val onNext = next?.let { { focusRequesters.getValue(it).requestFocus() } }
+					val onPrev =
+						if (prev == null) onPrev
+						else { { focusRequesterOf(prev).requestFocus() } }
+					val onNext =
+						if (next == null) onNext
+						else { { focusRequesterOf(next).requestFocus() } }
 
 					DigitField(
 						number = when (unit) {
@@ -110,14 +124,13 @@ fun DateField(
 							DateUnit.Year -> 9
 						},
 						maxDigits = if (unit == DateUnit.Year) 4 else 2,
-						focusRequester = focusRequesters.getValue(unit),
+						focusRequester = focusRequesterOf(unit),
 						textColor = inputTextColor,
 						inputBackgroundColor = inputBackgroundColor,
 						borderColor = borderColor,
 						selectedBorderColor = selectedBorderColor,
 						borderRadius = borderRadius,
 						width = if (unit == DateUnit.Year) inputWidth * 1.6f else inputWidth,
-						height = inputHeight,
 						onCommit = {
 							when (unit) {
 								DateUnit.Day -> onDateChange(it, month, year)

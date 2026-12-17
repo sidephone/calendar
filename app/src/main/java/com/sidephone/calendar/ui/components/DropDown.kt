@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
@@ -33,11 +32,11 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.sidephone.calendar.ui.theme.Dimens
 
 
 interface DropDownEntry {
 	val label: Int
+	val labelArgs: List<Any> get() = emptyList()
 }
 
 
@@ -52,6 +51,7 @@ fun <T : DropDownEntry> DropDown(
 	borderColor: Color,
 	highlightedBorderColor: Color,
 	labelSpacing: Dp,
+	borderRadius: Dp,
 	onPrev: () -> Unit,
 	onNext: () -> Unit,
 	onSelect: (T) -> Unit,
@@ -59,7 +59,7 @@ fun <T : DropDownEntry> DropDown(
 	var expanded by remember { mutableStateOf(false) }
 	var focused by remember { mutableStateOf(false) }
 	val selectedItem = remember { FocusRequester() }
-	val shape = RoundedCornerShape(Dimens.FORM_INPUT_BORDER_RADIUS)
+	val shape = RoundedCornerShape(borderRadius)
 
 	// Put the D-pad cursor on the current unit when the menu opens
 	LaunchedEffect(expanded) {
@@ -72,10 +72,9 @@ fun <T : DropDownEntry> DropDown(
 	Box {
 		Row(
 			modifier = modifier
-				.height(Dimens.FORM_TIME_FIELD_HEIGHT)
 				.background(backgroundColor, shape)
 				.border(
-					width = 1.dp,
+					width = if (focused) 2.dp else 1.dp,
 					color = if (focused) highlightedBorderColor else borderColor,
 					shape = shape
 				)
@@ -95,7 +94,7 @@ fun <T : DropDownEntry> DropDown(
 				.padding(horizontal = labelSpacing),
 			verticalAlignment = Alignment.CenterVertically
 		) {
-			Text(text = stringResource(current.label), color = textColor)
+			Text(text = current.text(), color = textColor)
 			Text(text = " ▾", color = textColor)
 		}
 
@@ -120,7 +119,7 @@ fun <T : DropDownEntry> DropDown(
 						disabledLeadingIconColor = borderColor,
 						disabledTrailingIconColor = borderColor,
 					),
-					text = { Text(stringResource(u.label)) },
+					text = { Text(u.text()) },
 					onClick = {
 						if (expanded) onSelect(u)
 						expanded = false
@@ -130,3 +129,9 @@ fun <T : DropDownEntry> DropDown(
 		}
 	}
 }
+
+
+@Composable
+fun DropDownEntry.text(): String =
+    if (labelArgs.isEmpty()) stringResource(label)
+    else stringResource(label, *labelArgs.toTypedArray())
