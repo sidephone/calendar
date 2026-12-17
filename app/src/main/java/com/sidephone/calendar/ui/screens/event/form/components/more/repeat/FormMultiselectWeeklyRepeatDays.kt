@@ -83,7 +83,8 @@ fun FormMultiselectWeeklyRepeatDays(
 							weekdays = newMask,
 							startDate = first,
 							endDate = endDate,
-							monthWeek = MonthlyRepeatUnit.monthWeekFor(first, event.monthWeek)
+							monthWeek = MonthlyRepeatUnit.monthWeekFor(first, event.monthWeek),
+							untilDate = event.untilDate?.coerceAtLeast(endDate),
 						))
 					},
 				)

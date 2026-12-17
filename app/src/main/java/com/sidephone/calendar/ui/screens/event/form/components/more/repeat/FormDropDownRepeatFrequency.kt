@@ -97,11 +97,14 @@ fun FormDropDownRepeatFrequency(
 				onPrev = { if (unit != RepeatUnit.NONE) inputFocus.requestFocus() },
 				onNext = { },
 				onSelect = { new ->
-					// "Does not repeat" resets the interval, so no stale "every 5" survives
+					// "Does not repeat" resets the interval, so no stale "every 5" survives,
+					// and the end date.
 					onChange(
 						event.copy(
 							freq = new.frequency,
-							interval = if (new == RepeatUnit.NONE) 1 else amount
+							interval = if (new == RepeatUnit.NONE) 1 else amount,
+							maxOccurrences = if (new == RepeatUnit.NONE) null else event.maxOccurrences,
+							untilDate = if (new == RepeatUnit.NONE) null else event.untilDate
 						)
 					)
 				},
