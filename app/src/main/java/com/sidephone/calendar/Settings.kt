@@ -18,6 +18,8 @@ class Settings(context: Context) {
 		const val REMINDER_MAX_DAYS = 30
 		const val REMINDER_MAX_MINUTES = REMINDER_MAX_DAYS * 24 * 60
 
+		const val REPEAT_MAX = Integer.MAX_VALUE
+
 		private const val PREFS_NAME = "SidephoneCalendarSettings"
 		private const val LAST_NOTIFIED_KEY = "last_notified"
 		private const val SCREEN_LAYOUT_KEY = "screen_layout"

@@ -16,15 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
 import com.sidephone.calendar.R
+import com.sidephone.calendar.Settings
 import com.sidephone.calendar.core.events.EventRecurrence
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormCategory
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDigitField
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormLabel
 import com.sidephone.calendar.ui.theme.Dimens
-
-/** Largest "every N" the form accepts (two digits). */
-private const val MAX_INTERVAL = 99
 
 /**
  * Edits how an event repeats: "N [days / weeks / months / years]", or "does not repeat".
@@ -47,7 +45,7 @@ fun FormDropDownRepeatFrequency(
 
 	// Unlike the reminder field, the unit needs no local state: the frequency is stored as it is.
 	val unit = RepeatUnit.from(frequency)
-	val amount = interval.coerceIn(1, MAX_INTERVAL)
+	val amount = interval.coerceIn(1, Settings.REPEAT_MAX)
 
 	Column(modifier = Modifier.fillMaxWidth()) {
 		if (unit != RepeatUnit.NONE) {
@@ -77,8 +75,9 @@ fun FormDropDownRepeatFrequency(
 			if (unit != RepeatUnit.NONE) {
 				FormDigitField(
 					number = amount,
-					max = MAX_INTERVAL,
+					max = Settings.REPEAT_MAX,
 					leadingZero = false,
+					width = Dimens.FORM_TIME_FIELD_WIDTH * 1.5f,
 					focusRequester = inputFocus,
 					// Event requires interval >= 1; if the user typed 0, report 1. When the parent
 					// keeps the value it already had, DigitField re-syncs its text to it.
