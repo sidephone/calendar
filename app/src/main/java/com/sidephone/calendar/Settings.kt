@@ -20,6 +20,8 @@ class Settings(context: Context) {
 
 		const val REPEAT_MAX = Integer.MAX_VALUE
 
+		const val YEAR_MAX = 2100
+
 		private const val PREFS_NAME = "SidephoneCalendarSettings"
 		private const val LAST_NOTIFIED_KEY = "last_notified"
 		private const val SCREEN_LAYOUT_KEY = "screen_layout"

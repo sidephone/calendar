@@ -11,8 +11,8 @@ import com.sidephone.calendar.R
 import com.sidephone.calendar.Settings
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDateField
+import com.sidephone.calendar.ui.screens.event.form.util.normalizeDate
 import com.sidephone.calendar.ui.theme.Dimens
-import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -28,20 +28,7 @@ fun FormFieldEndDate(event: Event, endDateTooFarInFuture: Boolean, onChange: (Ev
 				LocalDate.of(event.startDate.year, event.startDate.monthValue, event.startDate.dayOfMonth)
 			val maxEnd = start.plus(Settings.EVENT_DAYS_MAX, ChronoUnit.DAYS)
 
-			var end: LocalDate
-			try {
-				end = LocalDate.of(year, month, day)
-			} catch (_: DateTimeException) {
-				end = LocalDate.of(
-					year.coerceIn(start.year, 2100),
-					month.coerceIn(1, 12),
-					day.coerceIn(1, 28),
-				)
-			}
-
-			if (end.isBefore(start)) {
-				end = start
-			}
+			var end = normalizeDate(day, month, year, notBefore = start)
 
 			if (event.startTime != null && event.endTime != null && event.endTime.isBefore(event.startTime) && !end.isAfter(
 					start
