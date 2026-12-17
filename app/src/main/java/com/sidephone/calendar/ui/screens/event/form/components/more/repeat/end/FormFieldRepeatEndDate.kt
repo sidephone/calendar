@@ -18,7 +18,7 @@ fun FormFieldRepeatEndDate(event: Event, focusRequester: FocusRequester, onPrev:
 		onDateChange = { day, month, year ->
 			onChange(event.copy(
 				maxOccurrences = null,
-				untilDate = LocalDate.of(year, month, day),
+				untilDate = LocalDate.of(year, month, day).coerceAtLeast(event.endDate),
 			))
 		},
 	)
