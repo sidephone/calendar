@@ -13,7 +13,7 @@ fun validateEvent(event: Event): Triple<SaveValidationStatus, String, Int> {
 	val start = event.startDate.atTime(event.startTime ?: LocalTime.of(0, 0))
 	val now = LocalDateTime.now()
 
-	// Past events are allowed and their reminders will never fire, so there is nothing to validate.
+	// The first occurrence has already started, so do not reject the event; future recurring occurrences are handled normally.
 	if (start.isBefore(now)) {
 		return Triple(SaveValidationStatus.OK, "", 0)
 	}
