@@ -18,7 +18,7 @@ class Settings(context: Context) {
 		const val REMINDER_MAX_DAYS = 30
 		const val REMINDER_MAX_MINUTES = REMINDER_MAX_DAYS * 24 * 60
 
-		const val REPEAT_MAX = Integer.MAX_VALUE
+		const val REPEAT_MAX = 999
 
 		const val YEAR_MAX = 2100
 
