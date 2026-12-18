@@ -7,6 +7,8 @@ import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.Repea
 import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.end.RepeatEndUnit
 import com.sidephone.calendar.ui.screens.event.form.components.reminder.ReminderUnit
 import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 /*
@@ -40,8 +42,8 @@ fun applyStartTime(event: Event, end: LocalTime, hour: Int, minute: Int): Event 
 
 
 /**
- * The end time field changed. [start] is the start time the form shows. On single-day events, an end
- * before the start is pushed forward.
+ * [start] is the start time the form shows. On single-day events, an end before the start is
+ * pushed forward.
  */
 fun applyEndTime(event: Event, start: LocalTime, hour: Int, minute: Int): Event {
 	var newStart = start
@@ -61,13 +63,66 @@ fun applyEndTime(event: Event, start: LocalTime, hour: Int, minute: Int): Event 
 
 
 /**
- * The all-day switch changed. [start] and [end] are the times the form shows. When switching back to
- * a timed event, the end date may have changed in the meantime, so the restored end time is corrected
- * the same way as in the end time field.
+ * The default times of an event starting on [startDate], for [Settings.EVENT_DEFAULT_DURATION].
+ *
+ * Today ([now]'s date): from the first multiple of [Settings.EVENT_DEFAULT_START_STEP] (round hour
+ * or half past) that is at least [Settings.EVENT_DEFAULT_START_MIN_AHEAD] minutes after the current
+ * minute (seconds do not count). From [Settings.EVENT_DEFAULT_START_LATE_FROM] on, or when that would
+ * be midnight or later, the start is [Settings.EVENT_DEFAULT_START_LATEST].
+ *
+ * Any other day, past or future: from [Settings.EVENT_DEFAULT_START_OTHER_DAY].
+ *
+ * When the end is past midnight, it comes before the start: the event ends on the next day.
  */
-fun applyAllDay(event: Event, allDay: Boolean, start: LocalTime, end: LocalTime): Event =
-	if (allDay) event.copy(startTime = null, endTime = null)
-	else applyEndTime(event, start, end.hour, end.minute)
+fun defaultTimes(startDate: LocalDate, now: LocalDateTime): Pair<LocalTime, LocalTime> {
+	val start =
+		if (startDate == now.toLocalDate()) defaultStartToday(now.toLocalTime())
+		else Settings.EVENT_DEFAULT_START_OTHER_DAY
+
+	return start to start.plusMinutes(Settings.EVENT_DEFAULT_DURATION)
+}
+
+
+private fun defaultStartToday(now: LocalTime): LocalTime {
+	val step = Settings.EVENT_DEFAULT_START_STEP
+	val earliest = now.hour * 60 + now.minute + Settings.EVENT_DEFAULT_START_MIN_AHEAD
+	val roundedUp = (earliest + step - 1) / step * step
+
+	return if (!now.isBefore(Settings.EVENT_DEFAULT_START_LATE_FROM) || roundedUp >= 24 * 60) Settings.EVENT_DEFAULT_START_LATEST
+		else LocalTime.MIN.plusMinutes(roundedUp.toLong())
+}
+
+
+/**
+ * Gives the event the default times for its start date at [now] (see [defaultTimes]). When the end
+ * is past midnight, the event ends on the next day, unless it already ends later.
+ */
+fun applyDefaultTimes(event: Event, now: LocalDateTime): Event {
+	val (start, end) = defaultTimes(event.startDate, now)
+	val overnight = end.isBefore(start) && event.endDate == event.startDate
+
+	return event.copy(
+		startTime = start,
+		endTime = end,
+		endDate = if (overnight) event.startDate.plusDays(1) else event.endDate,
+	)
+}
+
+
+/**
+ * [start] and [end] are the times the form shows when all-day is off.
+ *
+ * When switching to a timed event: if the user has not set any times yet, the event gets the default
+ * times for [defaultTimesAt], the current time. Otherwise, it gets the times the user set before.
+ * The end date may have changed in the meantime, so the end time is corrected the same way as in
+ * the end time field.
+ */
+fun applyAllDay(event: Event, allDay: Boolean, start: LocalTime, end: LocalTime, defaultTimesAt: LocalDateTime? = null): Event =
+	when {
+		allDay -> event.copy(startTime = null, endTime = null)
+		defaultTimesAt != null -> applyDefaultTimes(event, defaultTimesAt)
+		else -> applyEndTime(event, start, end.hour, end.minute)
+	}
 
 
 /**

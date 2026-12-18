@@ -1,6 +1,7 @@
 package com.sidephone.calendar.core.events
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 /**
@@ -24,6 +25,7 @@ data class EventOccurrence(
 	val reminders: List<Int>,
 ) {
 	val allDay: Boolean get() = startTime == null
+	val start: LocalDateTime get() = startDate.atTime(startTime ?: LocalTime.MIDNIGHT) // all-day: 00:00
 	val isMultiDay: Boolean get() = dayCount > 1
 	val isFirstDay: Boolean get() = dayIndex == 0
 	val isLastDay: Boolean get() = dayIndex == dayCount - 1

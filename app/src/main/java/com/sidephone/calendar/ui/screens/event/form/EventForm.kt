@@ -34,7 +34,9 @@ import com.sidephone.calendar.ui.screens.event.form.components.more.FormSectionR
 import com.sidephone.calendar.ui.screens.event.form.components.reminder.FormRemindersList
 import com.sidephone.calendar.ui.screens.event.form.components.FormPopupInvalidEvent
 import com.sidephone.calendar.ui.screens.event.form.util.SaveValidationStatus
+import com.sidephone.calendar.ui.screens.event.form.util.defaultTimes
 import com.sidephone.calendar.ui.theme.Dimens
+import java.time.LocalDateTime
 
 
 @Composable
@@ -49,10 +51,13 @@ fun EventForm(
 	var validationStatus: Triple<SaveValidationStatus, String, Int> by remember { mutableStateOf(Triple(SaveValidationStatus.OK, "", 0)) }
 
 	var isAllDay by remember { mutableStateOf(event.startTime == null) }
-	var startHour by remember { mutableIntStateOf(event.startTime?.hour ?: 9) }
-	var startMinute by remember { mutableIntStateOf(event.startTime?.minute ?: 0) }
-	var endHour by remember { mutableIntStateOf(event.endTime?.hour ?: 10) }
-	var endMinute by remember { mutableIntStateOf(event.endTime?.minute ?: 0) }
+	// true until the user sets a time: until then, switching "all day" off gives the default times
+	var useDefaultTimes by remember { mutableStateOf(event.startTime == null) }
+	val defaults = remember { defaultTimes(event.startDate, LocalDateTime.now()) }
+	var startHour by remember { mutableIntStateOf(event.startTime?.hour ?: defaults.first.hour) }
+	var startMinute by remember { mutableIntStateOf(event.startTime?.minute ?: defaults.first.minute) }
+	var endHour by remember { mutableIntStateOf(event.endTime?.hour ?: defaults.second.hour) }
+	var endMinute by remember { mutableIntStateOf(event.endTime?.minute ?: defaults.second.minute) }
 	var endDateTooFarInFuture by remember { mutableStateOf(event.endDate.isAfter(event.startDate.plusDays(Settings.EVENT_DAYS_MAX))) }
 
 	Column(
@@ -72,7 +77,7 @@ fun EventForm(
 		}
 
 		FormSwitchAllDay(
-			event, isAllDay, startHour, startMinute, endHour, endMinute,
+			event, isAllDay, startHour, startMinute, endHour, endMinute, useDefaultTimes,
 			onChange = { allDay, event ->
 				isAllDay = allDay
 				onTimeChange(event)
@@ -80,8 +85,9 @@ fun EventForm(
 		)
 
 		if (!isAllDay) {
-			FormFieldStartTime(event, startHour, startMinute, endHour, endMinute, onTimeChange)
-			FormFieldEndTime(event, startHour, startMinute, endHour, endMinute, onTimeChange)
+			val onUserTimeChange: (Event) -> Unit = { useDefaultTimes = false; onTimeChange(it) }
+			FormFieldStartTime(event, startHour, startMinute, endHour, endMinute, onUserTimeChange)
+			FormFieldEndTime(event, startHour, startMinute, endHour, endMinute, onUserTimeChange)
 		}
 
 		FormFieldEndDate(

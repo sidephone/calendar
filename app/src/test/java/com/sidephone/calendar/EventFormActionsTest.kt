@@ -8,6 +8,7 @@ import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.end.R
 import com.sidephone.calendar.ui.screens.event.form.components.reminder.ReminderUnit
 import com.sidephone.calendar.ui.screens.event.form.util.addReminder
 import com.sidephone.calendar.ui.screens.event.form.util.applyAllDay
+import com.sidephone.calendar.ui.screens.event.form.util.applyDefaultTimes
 import com.sidephone.calendar.ui.screens.event.form.util.applyEndDate
 import com.sidephone.calendar.ui.screens.event.form.util.applyEndTime
 import com.sidephone.calendar.ui.screens.event.form.util.applyMonthlyRepeatDay
@@ -20,6 +21,7 @@ import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatUnit
 import com.sidephone.calendar.ui.screens.event.form.util.applyStartTime
 import com.sidephone.calendar.ui.screens.event.form.util.applyWeeklyRepeatDay
 import com.sidephone.calendar.ui.screens.event.form.util.canSave
+import com.sidephone.calendar.ui.screens.event.form.util.defaultTimes
 import com.sidephone.calendar.ui.screens.event.form.util.reminderMaxAmount
 import com.sidephone.calendar.ui.screens.event.form.util.reminderMinutes
 import com.sidephone.calendar.ui.screens.event.form.util.reminderMinutesForUnit
@@ -27,6 +29,7 @@ import com.sidephone.calendar.ui.screens.event.form.util.removeReminder
 import com.sidephone.calendar.ui.screens.event.form.util.repairMonthWeek
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.Locale
 import kotlin.random.Random
@@ -42,6 +45,11 @@ private const val ACTIONS_PER_SESSION = 60
 private val FIRST_START_DATE = LocalDate.of(2000, 1, 1)
 private val LAST_START_DATE = LocalDate.of(Settings.YEAR_MAX, 12, 31)
 
+// "today" in the tests of the default times
+private val DAY = LocalDate.of(2026, 3, 10)
+
+private fun defaultTimesToday(now: LocalTime) = defaultTimes(DAY, DAY.atTime(now))
+
 // titles a user may type: blank ones (spaces, tab, no-break space) and real ones
 private val TITLES = listOf("", " ", "   ", "\t", "\u00A0", "Lunch", " Lunch ", "Ден на мама")
 
@@ -50,20 +58,32 @@ private val TITLES = listOf("", " ", "   ", "\t", "\u00A0", "Lunch", " Lunch ", 
  * Mirrors the state EventForm keeps: the event draft, plus the all-day switch and the times shown in
  * the time fields, which survive while the event is all-day, and the unit each reminder field shows.
  */
-private class FormSimulator(startDate: LocalDate, monthWeek: Int = MonthlyRepeatUnit.monthWeekFor(startDate, 0)) {
+private class FormSimulator(
+	startDate: LocalDate,
+	monthWeek: Int = MonthlyRepeatUnit.monthWeekFor(startDate, 0),
+	/** The current date and time, for the default times. By default, the event is for today. */
+	val now: LocalDateTime = startDate.atTime(8, 10),
+) {
 	var event = Event(title = "", startDate = startDate, monthWeek = monthWeek)
 	var isAllDay = true
-	var start: LocalTime = LocalTime.of(9, 0)
-	var end: LocalTime = LocalTime.of(10, 0)
+	var useDefaultTimes = true
+	var start: LocalTime = defaultTimes(startDate, now).first
+	var end: LocalTime = defaultTimes(startDate, now).second
 	val reminderUnits = mutableListOf<ReminderUnit>()
 	var endDateTooFarInFuture = false
 
-	fun setStartTime(hour: Int, minute: Int) = syncTimes(applyStartTime(event, end, hour, minute))
+	fun setStartTime(hour: Int, minute: Int) {
+		useDefaultTimes = false
+		syncTimes(applyStartTime(event, end, hour, minute))
+	}
 
-	fun setEndTime(hour: Int, minute: Int) = syncTimes(applyEndTime(event, start, hour, minute))
+	fun setEndTime(hour: Int, minute: Int) {
+		useDefaultTimes = false
+		syncTimes(applyEndTime(event, start, hour, minute))
+	}
 
 	fun toggleAllDay() {
-		syncTimes(applyAllDay(event, !isAllDay, start, end))
+		syncTimes(applyAllDay(event, !isAllDay, start, end, defaultTimesAt = if (useDefaultTimes) now else null))
 		isAllDay = !isAllDay
 	}
 
@@ -299,8 +319,9 @@ class EventFormActionsTest {
 
 
 	/**
-	 * Random input must never break any of the require() rules in Event, or crash the form, and the
-	 * save button must be enabled exactly when the event can be saved.
+	 * Random input must never break any of the require() rules in Event, or crash the form. All-day
+	 * events never get times (so they start at 00:00), and the save button is enabled exactly when the
+	 * event can be saved.
 	 */
 	@Test
 	fun randomInputAlwaysProducesValidEvent() {
@@ -311,8 +332,14 @@ class EventFormActionsTest {
 			val startDate = FIRST_START_DATE.plusDays(rnd.nextLong(dateRange + 1))
 			// half of the sessions edit a stored event, whose monthWeek may not fit its start date
 			val monthWeek = if (rnd.nextBoolean()) MonthlyRepeatUnit.monthWeekFor(startDate, 0) else rnd.nextInt(-1, 5)
-			val form = FormSimulator(startDate, monthWeek)
-			val log = mutableListOf("event on $startDate, monthWeek = $monthWeek")
+			// Half of the sessions create an event for today, the rest for another day. A quarter happen
+			// close to midnight, where today's default times end on the next day.
+			val nowDate = if (rnd.nextBoolean()) startDate else startDate.plusDays(rnd.nextLong(-400, 400))
+			val nowTime = if (rnd.nextInt(4) == 0) LocalTime.of(23, rnd.nextInt(60), rnd.nextInt(60))
+				else LocalTime.ofSecondOfDay(rnd.nextLong(24 * 60 * 60))
+			val now = nowDate.atTime(nowTime)
+			val form = FormSimulator(startDate, monthWeek, now)
+			val log = mutableListOf("event on $startDate, monthWeek = $monthWeek, now = $now")
 
 			repeat(ACTIONS_PER_SESSION) {
 				val (description, action) = form.randomAction(rnd)
@@ -332,8 +359,16 @@ class EventFormActionsTest {
 					report("the form crashed: $e", e)
 				}
 
-				// the save button must follow the event, even though the form keeps the end date error apart
+				// all-day events have no times, so they start at 00:00, whatever the default times are
 				val event = form.event
+				if (form.isAllDay != (event.startTime == null) || form.isAllDay != (event.endTime == null)) {
+					report("all day = ${form.isAllDay}, but the event has times ${event.startTime} - ${event.endTime}")
+				}
+				if (form.isAllDay && event.start != event.startDate.atStartOfDay()) {
+					report("all-day event starts at ${event.start}")
+				}
+
+				// the save button must follow the event, even though the form keeps the end date error apart
 				val expected = event.title.isNotBlank() && !event.endDate.isAfter(event.startDate.plusDays(Settings.EVENT_DAYS_MAX))
 				if (form.canSave() != expected) {
 					report("save button enabled = ${form.canSave()}, expected $expected")
@@ -346,7 +381,8 @@ class EventFormActionsTest {
 	@Test
 	fun turningOffAllDayAfterShorteningOvernightEventPushesEndTime() {
 		val form = FormSimulator(LocalDate.of(2026, 3, 10))
-		form.toggleAllDay() // 09:00 - 10:00
+		form.toggleAllDay()
+		form.setStartTime(9, 0) // 09:00 - 10:00, the default end
 		form.setEndDate(11, 3, 2026)
 		form.setEndTime(8, 0) // overnight, until 08:00 on the next day
 		form.toggleAllDay()
@@ -474,5 +510,138 @@ class EventFormActionsTest {
 	fun eventEndingTooFarInFutureCanNotBeSaved() {
 		val event = Event(title = "Holiday", startDate = LocalDate.of(2026, 3, 10))
 		assertFalse(canSave(event, endDateTooFarInFuture = true))
+	}
+
+
+	@Test
+	fun defaultStartTodayIsTheFirstRoundHourOrHalfPastAtLeast35MinutesAhead() {
+		fun start(h: Int, m: Int, sec: Int = 0) = defaultTimesToday(LocalTime.of(h, m, sec)).first
+
+		assertEquals(LocalTime.of(1, 0), start(0, 0))
+		assertEquals(LocalTime.of(11, 0), start(10, 0))
+		assertEquals(LocalTime.of(11, 0), start(10, 25)) // exactly 35 minutes
+		assertEquals(LocalTime.of(11, 0), start(10, 25, 59)) // seconds do not count
+		assertEquals(LocalTime.of(11, 30), start(10, 26))
+		assertEquals(LocalTime.of(11, 30), start(10, 30))
+		assertEquals(LocalTime.of(11, 30), start(10, 55))
+		assertEquals(LocalTime.of(12, 0), start(10, 59)) // 11:00 and 11:30 are too close
+		assertEquals(LocalTime.of(23, 30), start(22, 55))
+	}
+
+
+	@Test
+	fun defaultStartTodayNeverReachesMidnight() {
+		// from 22:56, the first time 35 minutes ahead would be 00:00, so it is 23:59, as from 23:30 on
+		for (now in listOf(LocalTime.of(22, 56), LocalTime.of(23, 0), LocalTime.of(23, 29), LocalTime.of(23, 30), LocalTime.of(23, 45), LocalTime.of(23, 59, 59))) {
+			assertEquals(LocalTime.of(23, 59) to LocalTime.of(0, 59), defaultTimesToday(now), "now = $now")
+		}
+	}
+
+
+	/**
+	 * At every minute of the day, today's default times follow the settings: the start is never in the
+	 * past (at 23:59 it is now), and is a step at least the minimum ahead, unless it is the latest start.
+	 */
+	@Test
+	fun defaultStartTodayIsNeverInThePast() {
+		for (minute in 0 until 24 * 60) {
+			val now = LocalTime.MIN.plusMinutes(minute.toLong())
+			val (start, end) = defaultTimesToday(now)
+
+			assertFalse(start.isBefore(now), "now = $now, start = $start")
+			val latest = start == Settings.EVENT_DEFAULT_START_LATEST
+			assertTrue(latest || minute + Settings.EVENT_DEFAULT_START_MIN_AHEAD <= start.hour * 60 + start.minute, "now = $now, start = $start")
+			assertTrue(latest || (start.hour * 60 + start.minute) % Settings.EVENT_DEFAULT_START_STEP == 0, "now = $now, start = $start")
+			assertEquals(start.plusMinutes(Settings.EVENT_DEFAULT_DURATION), end)
+		}
+	}
+
+
+	@Test
+	fun defaultEndIsOneHourLater() {
+		assertEquals(LocalTime.of(11, 0) to LocalTime.of(12, 0), defaultTimesToday(LocalTime.of(10, 10)))
+	}
+
+
+	/** Only today's default times depend on the current time. Any other day: 09:00 - 10:00. */
+	@Test
+	fun defaultTimesOnOtherDaysAre9To10() {
+		val nineToTen = LocalTime.of(9, 0) to LocalTime.of(10, 0)
+
+		for (time in listOf(LocalTime.of(0, 0), LocalTime.of(10, 59), LocalTime.of(23, 45))) {
+			assertEquals(nineToTen, defaultTimes(DAY.plusDays(1), DAY.atTime(time)), "tomorrow, now = $time")
+			assertEquals(nineToTen, defaultTimes(DAY.plusDays(400), DAY.atTime(time)), "next year, now = $time")
+			assertEquals(nineToTen, defaultTimes(DAY.minusDays(1), DAY.atTime(time)), "yesterday, now = $time")
+		}
+	}
+
+
+	@Test
+	fun defaultTimesTodayPastMidnightEndOnTheNextDay() {
+		val event = Event(title = "", startDate = DAY)
+
+		// 22:45 -> 23:30 - 00:30
+		with(applyDefaultTimes(event, DAY.atTime(22, 45))) {
+			assertEquals(LocalTime.of(23, 30), startTime)
+			assertEquals(LocalTime.of(0, 30), endTime)
+			assertEquals(DAY.plusDays(1), endDate)
+		}
+
+		// 23:40 -> 23:59 - 00:59
+		with(applyDefaultTimes(event, DAY.atTime(23, 40))) {
+			assertEquals(LocalTime.of(23, 59), startTime)
+			assertEquals(LocalTime.of(0, 59), endTime)
+			assertEquals(DAY.plusDays(1), endDate)
+		}
+
+		// up to 21:55 (22:30 - 23:30), the event stays on one day
+		assertEquals(DAY, applyDefaultTimes(event, DAY.atTime(21, 55)).endDate)
+		assertEquals(DAY.plusDays(1), applyDefaultTimes(event, DAY.atTime(21, 56)).endDate)
+	}
+
+
+	@Test
+	fun lateAtNightEventForTomorrowGets9To10OnOneDay() {
+		val tomorrow = Event(title = "", startDate = DAY.plusDays(1))
+		with(applyDefaultTimes(tomorrow, DAY.atTime(23, 40))) {
+			assertEquals(LocalTime.of(9, 0), startTime)
+			assertEquals(LocalTime.of(10, 0), endTime)
+			assertEquals(DAY.plusDays(1), endDate)
+		}
+	}
+
+
+	@Test
+	fun defaultTimesKeepALaterEndDate() {
+		val event = Event(title = "", startDate = DAY, endDate = DAY.plusDays(3))
+		assertEquals(DAY.plusDays(3), applyDefaultTimes(event, DAY.atTime(23, 40)).endDate)
+		assertEquals(DAY.plusDays(3), applyDefaultTimes(event, DAY.atTime(10, 0)).endDate)
+	}
+
+
+	@Test
+	fun turningOffAllDayOnAnotherDayGives9To10() {
+		val form = FormSimulator(DAY.plusDays(5), now = DAY.atTime(14, 5))
+		form.toggleAllDay()
+
+		assertEquals(LocalTime.of(9, 0), form.event.startTime)
+		assertEquals(LocalTime.of(10, 0), form.event.endTime)
+	}
+
+
+	@Test
+	fun turningOffAllDayGivesDefaultTimesUntilTheUserSetsATime() {
+		val form = FormSimulator(DAY, now = DAY.atTime(14, 5))
+
+		form.toggleAllDay()
+		assertEquals(LocalTime.of(15, 0), form.event.startTime)
+		assertEquals(LocalTime.of(16, 0), form.event.endTime)
+
+		// the user sets a time: from now on, switching all-day off brings back the user's times
+		form.setEndTime(17, 0)
+		form.toggleAllDay()
+		form.toggleAllDay()
+		assertEquals(LocalTime.of(15, 0), form.event.startTime)
+		assertEquals(LocalTime.of(17, 0), form.event.endTime)
 	}
 }

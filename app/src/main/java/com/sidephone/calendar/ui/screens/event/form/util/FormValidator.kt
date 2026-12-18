@@ -3,7 +3,6 @@ package com.sidephone.calendar.ui.screens.event.form.util
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.reminder.ReminderUnit
 import java.time.LocalDateTime
-import java.time.LocalTime
 
 
 enum class SaveValidationStatus { REMINDER_IN_THE_PAST, OK }
@@ -15,7 +14,7 @@ enum class SaveValidationStatus { REMINDER_IN_THE_PAST, OK }
  * [now] is a parameter only for testing.
  */
 fun validateEvent(event: Event, now: LocalDateTime = LocalDateTime.now()): Triple<SaveValidationStatus, String, Int> {
-	val start = event.startDate.atTime(event.startTime ?: LocalTime.of(0, 0))
+	val start = event.start
 
 	// The first occurrence has already started, so do not reject the event; future recurring occurrences are handled normally.
 	if (start.isBefore(now)) {
