@@ -14,9 +14,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import com.sidephone.calendar.R
-import com.sidephone.calendar.Settings
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDigitField
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormIconButton
+import com.sidephone.calendar.ui.screens.event.form.util.reminderAmount
+import com.sidephone.calendar.ui.screens.event.form.util.reminderMaxAmount
+import com.sidephone.calendar.ui.screens.event.form.util.reminderMinutes
+import com.sidephone.calendar.ui.screens.event.form.util.reminderMinutesForUnit
 import com.sidephone.calendar.ui.theme.Dimens
 
 /**
@@ -37,16 +40,13 @@ fun FormReminderField(
 	val unitFocus = remember { FocusRequester() }
 	val deleteFocus = remember { FocusRequester() }
 
-	// The unit is UI state: derive it once from the stored value and then keep it, so typing "60"
-	// in minutes does not flip the field to "1 hour" while the user is still editing.
+	// The unit is UI state: it is kept while the user types, and derived again from the minutes once
+	// the field commits its value, so typing "60" only becomes "1 hour" after the user moves on.
 	var unit by remember(minutes) { mutableStateOf(ReminderUnit.from(minutes)) }
 
-	val max = Settings.REMINDER_MAX_MINUTES / unit.factor
-	val amount = (minutes / unit.factor).coerceIn(0, max)
+	val amount = reminderAmount(minutes, unit)
 
-	fun commit(amount: Int, selectedUnit: ReminderUnit) {
-		val limit = Settings.REMINDER_MAX_MINUTES / selectedUnit.factor
-		val value = amount.coerceIn(0, limit) * selectedUnit.factor
+	fun commit(value: Int) {
 		if (value == 0) unit = ReminderUnit.AT_EVENT
 		onTimeChange(value)
 	}
@@ -58,10 +58,10 @@ fun FormReminderField(
 			key(unit) {
 				FormDigitField(
 					number = amount,
-					max = max,
+					max = reminderMaxAmount(unit),
 					leadingZero = false,
 					focusRequester = inputFocus,
-					onCommit = { commit(it, unit) },
+					onCommit = { commit(reminderMinutes(it, unit)) },
 					onPrev = null,
 					onNext = { unitFocus.requestFocus() },
 					onConfirm = { unitFocus.requestFocus() },
@@ -77,9 +77,9 @@ fun FormReminderField(
 			onPrev = { if (unit != ReminderUnit.AT_EVENT) inputFocus.requestFocus() },
 			onNext = { deleteFocus.requestFocus() },
 			onSelect = { new ->
+				val value = reminderMinutesForUnit(minutes, unit, new)
 				unit = new
-				if (new == ReminderUnit.AT_EVENT) onTimeChange(0)
-				else commit(if (amount == 0) 1 else amount, new)   // never leave "0 minutes before"
+				commit(value)
 			},
 		)
 

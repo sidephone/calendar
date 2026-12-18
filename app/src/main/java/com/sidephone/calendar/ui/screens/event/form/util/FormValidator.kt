@@ -9,9 +9,13 @@ import java.time.LocalTime
 enum class SaveValidationStatus { REMINDER_IN_THE_PAST, OK }
 
 
-fun validateEvent(event: Event): Triple<SaveValidationStatus, String, Int> {
+/**
+ * Checks the event when save is pressed. Returns the status, and for an error the amount and the
+ * string resource of the unit of the offending reminder, e.g. ("2", "hours before").
+ * [now] is a parameter only for testing.
+ */
+fun validateEvent(event: Event, now: LocalDateTime = LocalDateTime.now()): Triple<SaveValidationStatus, String, Int> {
 	val start = event.startDate.atTime(event.startTime ?: LocalTime.of(0, 0))
-	val now = LocalDateTime.now()
 
 	// The first occurrence has already started, so do not reject the event; future recurring occurrences are handled normally.
 	if (start.isBefore(now)) {

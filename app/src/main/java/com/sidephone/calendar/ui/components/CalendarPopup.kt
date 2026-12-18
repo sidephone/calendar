@@ -1,7 +1,8 @@
-package com.sidephone.calendar.ui.components.popup
+package com.sidephone.calendar.ui.components
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import com.sidephone.calendar.ui.components.core.popup.Popup
 
 
 @Composable

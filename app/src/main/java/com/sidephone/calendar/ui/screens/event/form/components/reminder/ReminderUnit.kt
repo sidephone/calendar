@@ -2,7 +2,7 @@ package com.sidephone.calendar.ui.screens.event.form.components.reminder
 
 import androidx.annotation.StringRes
 import com.sidephone.calendar.R
-import com.sidephone.calendar.ui.components.DropDownEntry
+import com.sidephone.calendar.ui.components.core.DropDownEntry
 
 
 internal enum class ReminderUnit(val factor: Int, @StringRes override val label: Int) : DropDownEntry {

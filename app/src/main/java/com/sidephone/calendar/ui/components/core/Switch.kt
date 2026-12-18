@@ -1,4 +1,4 @@
-package com.sidephone.calendar.ui.components
+package com.sidephone.calendar.ui.components.core
 
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background

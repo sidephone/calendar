@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import com.sidephone.calendar.R
 import com.sidephone.calendar.core.Action
 import com.sidephone.calendar.core.Calendar
-import com.sidephone.calendar.ui.components.popup.CalendarPopup
+import com.sidephone.calendar.ui.components.CalendarPopup
 
 
 @Composable

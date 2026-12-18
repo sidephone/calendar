@@ -2,7 +2,7 @@ package com.sidephone.calendar.ui.screens.event.form.components.more.repeat
 
 import androidx.annotation.StringRes
 import com.sidephone.calendar.R
-import com.sidephone.calendar.ui.components.DropDownEntry
+import com.sidephone.calendar.ui.components.core.DropDownEntry
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale

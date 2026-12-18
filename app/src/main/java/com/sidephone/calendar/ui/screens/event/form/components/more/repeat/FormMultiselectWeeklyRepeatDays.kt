@@ -16,6 +16,7 @@ import com.sidephone.calendar.R
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDayChip
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormLabel
+import com.sidephone.calendar.ui.screens.event.form.util.applyWeeklyRepeatDay
 import com.sidephone.calendar.ui.theme.Dimens
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
@@ -77,16 +78,7 @@ fun FormMultiselectWeeklyRepeatDays(
 						val nextChip = if (index == chipsFocus.size - 1) 0 else index + 1
 						chipsFocus[nextChip].requestFocus()
 					},
-					onToggle = {
-						val (newMask, first, endDate) = event.toggleWeeklyRepeatDay(day, it) ?: return@FormDayChip
-						onChange(event.copy(
-							weekdays = newMask,
-							startDate = first,
-							endDate = endDate,
-							monthWeek = MonthlyRepeatUnit.monthWeekFor(first, event.monthWeek),
-							untilDate = event.untilDate?.coerceAtLeast(endDate),
-						))
-					},
+					onToggle = { on -> applyWeeklyRepeatDay(event, day, on)?.let(onChange) },
 				)
 			}
 		}

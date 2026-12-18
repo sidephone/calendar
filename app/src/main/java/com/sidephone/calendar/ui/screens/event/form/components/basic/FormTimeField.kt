@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.sidephone.calendar.ui.components.timeField.TimeField
+import com.sidephone.calendar.ui.components.core.timeField.TimeField
 import com.sidephone.calendar.ui.theme.Dimens
 
 @Composable

@@ -3,7 +3,7 @@ package com.sidephone.calendar.ui.screens.event.form.components.more.repeat
 import androidx.annotation.StringRes
 import com.sidephone.calendar.R
 import com.sidephone.calendar.core.events.EventRecurrence
-import com.sidephone.calendar.ui.components.DropDownEntry
+import com.sidephone.calendar.ui.components.core.DropDownEntry
 
 
 internal enum class RepeatUnit(

@@ -8,13 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.sidephone.calendar.R
-import com.sidephone.calendar.Settings
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDateField
-import com.sidephone.calendar.ui.screens.event.form.util.normalizeDate
+import com.sidephone.calendar.ui.screens.event.form.util.applyEndDate
 import com.sidephone.calendar.ui.theme.Dimens
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 
 @Composable
 fun FormFieldEndDate(event: Event, endDateTooFarInFuture: Boolean, onChange: (Event, Boolean) -> Unit) {
@@ -24,23 +21,8 @@ fun FormFieldEndDate(event: Event, endDateTooFarInFuture: Boolean, onChange: (Ev
 		month = event.endDate.monthValue,
 		year = event.endDate.year,
 		onDateChange = { day, month, year ->
-			val start =
-				LocalDate.of(event.startDate.year, event.startDate.monthValue, event.startDate.dayOfMonth)
-			val maxEnd = start.plus(Settings.EVENT_DAYS_MAX, ChronoUnit.DAYS)
-
-			var end = normalizeDate(day, month, year, notBefore = start)
-
-			if (event.startTime != null && event.endTime != null && event.endTime.isBefore(event.startTime) && !end.isAfter(
-					start
-				)
-			) {
-				end = start.plus(1, ChronoUnit.DAYS)
-			}
-
-			onChange(
-				event.copy(endDate = LocalDate.of(end.year, end.monthValue, end.dayOfMonth)),
-				end.isAfter(maxEnd)
-			)
+			val (updated, tooFarInFuture) = applyEndDate(event, day, month, year)
+			onChange(updated, tooFarInFuture)
 		},
 	)
 

@@ -13,6 +13,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDropDown
+import com.sidephone.calendar.ui.screens.event.form.util.applyMonthlyRepeatDay
+import com.sidephone.calendar.ui.screens.event.form.util.repairMonthWeek
 import com.sidephone.calendar.ui.theme.Dimens
 
 @Composable
@@ -32,9 +34,10 @@ fun FormDropDownMonthlyRepeatDays(
 	// Friday" but the date is now the 1st), repair the draft. The date handler of the form should
 	// call MonthlyRepeatUnit.monthWeekFor(...) itself; then this never fires. No loop is possible:
 	// after the repair, both values are equal.
-	val monthWeek = MonthlyRepeatUnit.monthWeekFor(event.startDate, event.monthWeek)
+	val repaired = repairMonthWeek(event)
+	val monthWeek = repaired.monthWeek
 	LaunchedEffect(monthWeek, event.monthWeek) {
-		if (monthWeek != event.monthWeek) onChange(event.copy(monthWeek = monthWeek))
+		if (monthWeek != event.monthWeek) onChange(repaired)
 	}
 
 	// monthWeekFor only returns values that forDate offers, so this always finds an option
@@ -51,7 +54,7 @@ fun FormDropDownMonthlyRepeatDays(
 			current = current,
 			entries = options,
 			focusRequester = focus,
-			onSelect = { option -> onChange(event.copy(monthWeek = option.monthWeek)) }
+			onSelect = { option -> onChange(applyMonthlyRepeatDay(event, option.monthWeek)) }
 		)
 	}
 }

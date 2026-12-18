@@ -11,6 +11,8 @@ import androidx.compose.ui.unit.dp
 import com.sidephone.calendar.R
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormCategory
+import com.sidephone.calendar.ui.screens.event.form.util.applyReminder
+import com.sidephone.calendar.ui.screens.event.form.util.removeReminder
 import com.sidephone.calendar.ui.theme.Dimens
 
 
@@ -36,20 +38,8 @@ fun FormRemindersList(event: Event, onChange: (Event) -> Unit) {
 		FormReminderField(
 			modifier = Modifier.padding(vertical = 0.dp), // the delete button produces padding itself
 			minutes = minutes,
-			onTimeChange = { minutes ->
-				onChange(
-					event.copy(
-						reminders =
-							event.reminders.toMutableList().apply { set(i, minutes) }
-					))
-			},
-			onDeleteEntry = {
-				onChange(
-					event.copy(
-						reminders =
-							event.reminders.toMutableList().apply { removeAt(i) }
-					))
-			}
+			onTimeChange = { minutes -> onChange(applyReminder(event, i, minutes)) },
+			onDeleteEntry = { onChange(removeReminder(event, i)) }
 		)
 	}
 }

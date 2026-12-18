@@ -5,8 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import com.sidephone.calendar.ui.components.DropDown
-import com.sidephone.calendar.ui.components.DropDownEntry
+import com.sidephone.calendar.ui.components.core.DropDown
+import com.sidephone.calendar.ui.components.core.DropDownEntry
 import com.sidephone.calendar.ui.theme.Dimens
 
 

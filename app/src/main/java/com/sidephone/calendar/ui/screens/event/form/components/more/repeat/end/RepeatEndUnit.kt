@@ -3,7 +3,7 @@ package com.sidephone.calendar.ui.screens.event.form.components.more.repeat.end
 import androidx.annotation.StringRes
 import com.sidephone.calendar.R
 import com.sidephone.calendar.db.Event
-import com.sidephone.calendar.ui.components.DropDownEntry
+import com.sidephone.calendar.ui.components.core.DropDownEntry
 
 internal enum class RepeatEndUnit(
 	val endType: Int,

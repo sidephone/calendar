@@ -10,6 +10,7 @@ import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormButtonPrimary
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormButtonSecondary
 import com.sidephone.calendar.ui.screens.event.form.util.SaveValidationStatus
+import com.sidephone.calendar.ui.screens.event.form.util.canSave
 import com.sidephone.calendar.ui.screens.event.form.util.validateEvent
 import com.sidephone.calendar.ui.theme.Dimens
 
@@ -34,12 +35,12 @@ fun FormActionButtons(
 
 		FormButtonPrimary(
 			modifier = Modifier.weight(1f),
-			enabled = event.title.isNotBlank() && !endDateTooFarInFuture,
+			enabled = canSave(event, endDateTooFarInFuture),
 			textResId = R.string.event_form_save,
 			onClick = {
 				val result = validateEvent(event)
 				onValidate(result)
-				if (event.title.isNotBlank() && !endDateTooFarInFuture && result.first == SaveValidationStatus.OK) {
+				if (canSave(event, endDateTooFarInFuture) && result.first == SaveValidationStatus.OK) {
 					onSave()
 				}
 			}

@@ -3,7 +3,7 @@ package com.sidephone.calendar.ui.screens.event.form.components.basic
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.sidephone.calendar.ui.components.popup.PopupButton
+import com.sidephone.calendar.ui.components.core.popup.PopupButton
 
 @Composable
 fun FormButtonSecondary(

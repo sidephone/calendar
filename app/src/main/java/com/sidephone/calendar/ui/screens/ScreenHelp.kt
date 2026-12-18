@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.sidephone.calendar.R
 import com.sidephone.calendar.input.Keypad
-import com.sidephone.calendar.ui.components.popup.PopupButton
+import com.sidephone.calendar.ui.components.core.popup.PopupButton
 import com.sidephone.calendar.ui.theme.Dimens
 
 @Composable

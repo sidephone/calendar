@@ -6,7 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import com.sidephone.calendar.ui.components.timeField.DateField
+import com.sidephone.calendar.ui.components.core.timeField.DateField
 import com.sidephone.calendar.ui.theme.Dimens
 
 @Composable

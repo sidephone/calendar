@@ -3,7 +3,7 @@ package com.sidephone.calendar.ui.screens.event.form.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.sidephone.calendar.R
-import com.sidephone.calendar.ui.components.popup.CalendarPopup
+import com.sidephone.calendar.ui.components.CalendarPopup
 import com.sidephone.calendar.ui.screens.event.form.util.SaveValidationStatus
 
 @Composable

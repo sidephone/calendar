@@ -2,7 +2,6 @@ package com.sidephone.calendar.core.events
 
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.db.EventOverride
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.MonthDay
 import java.time.YearMonth
@@ -40,14 +39,15 @@ object EventRecurrence {
 	}
 
 	private fun weekly(e: Event, step: Long): Sequence<LocalDate> {
-		val mask = if (e.weekdays == 0) 1 shl (e.startDate.dayOfWeek.value - 1) else e.weekdays
-		val firstMonday = e.startDate.with(DayOfWeek.MONDAY)   // weeks start on Monday
+		val mask = if (e.weekdays == 0) Event.dayBit(e.startDate.dayOfWeek) else e.weekdays
+		// weeks start on the event's own weekStart, never on the current locale's
+		val firstWeek = e.startDate.with(TemporalAdjusters.previousOrSame(e.weekStart))
 		return generateSequence(0L) { it + 1 }
 			.flatMap { k ->
-				val monday = firstMonday.plusWeeks(k * step)
-				(0..6).asSequence()
-					.filter { mask and (1 shl it) != 0 }
-					.map { monday.plusDays(it.toLong()) }
+				val weekStart = firstWeek.plusWeeks(k * step)
+				(0..6L).asSequence()
+					.map { weekStart.plusDays(it) }
+					.filter { mask and Event.dayBit(it.dayOfWeek) != 0 }
 			}
 			.filter { !it.isBefore(e.startDate) }
 	}

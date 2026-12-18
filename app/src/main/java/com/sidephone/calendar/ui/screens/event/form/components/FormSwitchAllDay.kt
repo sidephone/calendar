@@ -6,6 +6,7 @@ import com.sidephone.calendar.R
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.calendar.util.toLocaleFormat
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormSwitch
+import com.sidephone.calendar.ui.screens.event.form.util.applyAllDay
 import java.time.LocalTime
 
 @Composable
@@ -16,11 +17,7 @@ fun FormSwitchAllDay(event: Event, isAllDay: Boolean, startHour: Int, startMinut
 		disabled = false,
 		onValueChange = { allDay -> onChange(
 			allDay,
-			if (allDay) event.copy(startTime = null, endTime = null)
-			else event.copy(
-				startTime = LocalTime.of(startHour, startMinute),
-				endTime = LocalTime.of(endHour, endMinute),
-			)
+			applyAllDay(event, allDay, LocalTime.of(startHour, startMinute), LocalTime.of(endHour, endMinute))
 		)}
 	)
 }
