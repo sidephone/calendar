@@ -19,6 +19,7 @@ import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatInterval
 import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatUnit
 import com.sidephone.calendar.ui.screens.event.form.util.applyStartTime
 import com.sidephone.calendar.ui.screens.event.form.util.applyWeeklyRepeatDay
+import com.sidephone.calendar.ui.screens.event.form.util.canSave
 import com.sidephone.calendar.ui.screens.event.form.util.reminderMaxAmount
 import com.sidephone.calendar.ui.screens.event.form.util.reminderMinutes
 import com.sidephone.calendar.ui.screens.event.form.util.reminderMinutesForUnit
@@ -31,6 +32,8 @@ import java.util.Locale
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.test.fail
 
 private const val SESSIONS = 2000
@@ -38,6 +41,9 @@ private const val ACTIONS_PER_SESSION = 60
 
 private val FIRST_START_DATE = LocalDate.of(2000, 1, 1)
 private val LAST_START_DATE = LocalDate.of(Settings.YEAR_MAX, 12, 31)
+
+// titles a user may type: blank ones (spaces, tab, no-break space) and real ones
+private val TITLES = listOf("", " ", "   ", "\t", "\u00A0", "Lunch", " Lunch ", "Ден на мама")
 
 
 /**
@@ -50,6 +56,7 @@ private class FormSimulator(startDate: LocalDate, monthWeek: Int = MonthlyRepeat
 	var start: LocalTime = LocalTime.of(9, 0)
 	var end: LocalTime = LocalTime.of(10, 0)
 	val reminderUnits = mutableListOf<ReminderUnit>()
+	var endDateTooFarInFuture = false
 
 	fun setStartTime(hour: Int, minute: Int) = syncTimes(applyStartTime(event, end, hour, minute))
 
@@ -60,9 +67,18 @@ private class FormSimulator(startDate: LocalDate, monthWeek: Int = MonthlyRepeat
 		isAllDay = !isAllDay
 	}
 
-	fun setEndDate(day: Int, month: Int, year: Int) {
-		event = applyEndDate(event, day, month, year).first
+	fun setTitle(title: String) {
+		event = event.copy(title = title)
 	}
+
+	fun setEndDate(day: Int, month: Int, year: Int) {
+		val (updated, tooFar) = applyEndDate(event, day, month, year)
+		event = updated
+		endDateTooFarInFuture = tooFar
+	}
+
+	/** Whether the save button is enabled. */
+	fun canSave() = canSave(event, endDateTooFarInFuture)
 
 	fun toggleWeeklyRepeatDay(day: DayOfWeek, on: Boolean) {
 		applyWeeklyRepeatDay(event, day, on)?.let { event = it }
@@ -198,6 +214,11 @@ class EventFormActionsTest {
 			}
 		}
 
+		actions += {
+			val title = TITLES.random(rnd)
+			"title = \"$title\"" to { setTitle(title) }
+		}
+
 		actions += { "all day = ${!isAllDay}" to { toggleAllDay() } }
 
 		actions += {
@@ -277,7 +298,10 @@ class EventFormActionsTest {
 	}
 
 
-	/** Random input must never break any of the require() rules in Event, or crash the form. */
+	/**
+	 * Random input must never break any of the require() rules in Event, or crash the form, and the
+	 * save button must be enabled exactly when the event can be saved.
+	 */
 	@Test
 	fun randomInputAlwaysProducesValidEvent() {
 		val dateRange = LAST_START_DATE.toEpochDay() - FIRST_START_DATE.toEpochDay()
@@ -293,16 +317,26 @@ class EventFormActionsTest {
 			repeat(ACTIONS_PER_SESSION) {
 				val (description, action) = form.randomAction(rnd)
 				log += description
+
+				fun report(problem: String, cause: Throwable? = null): Nothing = fail(
+					"Seed $seed: $problem\n" +
+					"Event: ${form.event}\n" +
+					"Actions (the last one failed):\n  ${log.joinToString("\n  ")}",
+					cause
+				)
+
 				try {
 					action()
 					form.recompose()
 				} catch (e: RuntimeException) {
-					fail(
-						"Seed $seed: ${e.message}\n" +
-						"Last valid event: ${form.event}\n" +
-						"Actions (the last one failed):\n  ${log.joinToString("\n  ")}",
-						e
-					)
+					report("the form crashed: $e", e)
+				}
+
+				// the save button must follow the event, even though the form keeps the end date error apart
+				val event = form.event
+				val expected = event.title.isNotBlank() && !event.endDate.isAfter(event.startDate.plusDays(Settings.EVENT_DAYS_MAX))
+				if (form.canSave() != expected) {
+					report("save button enabled = ${form.canSave()}, expected $expected")
 				}
 			}
 		}
@@ -421,5 +455,24 @@ class EventFormActionsTest {
 			}
 			date = date.plusDays(1)
 		}
+	}
+
+
+	@Test
+	fun eventWithoutTitleCanNotBeSaved() {
+		val event = Event(title = "", startDate = LocalDate.of(2026, 3, 10))
+
+		for (blank in listOf("", " ", "   ", "\t", "\n", "\u00A0")) {
+			assertFalse(canSave(event.copy(title = blank), endDateTooFarInFuture = false), "title \"$blank\"")
+		}
+		assertTrue(canSave(event.copy(title = "Lunch"), endDateTooFarInFuture = false))
+		assertTrue(canSave(event.copy(title = " Lunch "), endDateTooFarInFuture = false))
+	}
+
+
+	@Test
+	fun eventEndingTooFarInFutureCanNotBeSaved() {
+		val event = Event(title = "Holiday", startDate = LocalDate.of(2026, 3, 10))
+		assertFalse(canSave(event, endDateTooFarInFuture = true))
 	}
 }

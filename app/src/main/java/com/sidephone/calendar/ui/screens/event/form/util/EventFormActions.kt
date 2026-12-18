@@ -201,3 +201,11 @@ fun applyMonthlyRepeatDay(event: Event, monthWeek: Int): Event = event.copy(mont
  */
 fun repairMonthWeek(event: Event): Event =
 	event.copy(monthWeek = MonthlyRepeatUnit.monthWeekFor(event.startDate, event.monthWeek))
+
+
+/**
+ * Whether the event can be saved: it has a title (not only spaces), and its end date is not too far
+ * after the start. Further checks, such as reminders in the past, happen when save is pressed.
+ */
+fun canSave(event: Event, endDateTooFarInFuture: Boolean): Boolean =
+	event.title.isNotBlank() && !endDateTooFarInFuture
