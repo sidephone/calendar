@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.focus.FocusRequester
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDateField
-import com.sidephone.calendar.ui.screens.event.form.util.normalizeDate
+import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatEndDate
 
 @Composable
 fun FormFieldRepeatEndDate(event: Event, focusRequester: FocusRequester, onPrev: () -> Boolean, onChange: (Event) -> Unit) {
@@ -15,11 +15,6 @@ fun FormFieldRepeatEndDate(event: Event, focusRequester: FocusRequester, onPrev:
 		year = event.untilDate?.year ?: event.endDate.year,
 		focusRequester = focusRequester,
 		onPrev = { onPrev() },
-		onDateChange = { day, month, year ->
-			onChange(event.copy(
-				maxOccurrences = null,
-				untilDate = normalizeDate(day, month, year, notBefore = event.endDate),
-			))
-		},
+		onDateChange = { day, month, year -> onChange(applyRepeatEndDate(event, day, month, year)) },
 	)
 }

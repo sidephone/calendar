@@ -22,6 +22,8 @@ import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormCategory
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormDigitField
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormLabel
+import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatInterval
+import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatUnit
 import com.sidephone.calendar.ui.theme.Dimens
 
 /**
@@ -79,9 +81,7 @@ fun FormDropDownRepeatFrequency(
 					leadingZero = false,
 					width = Dimens.FORM_TIME_FIELD_WIDTH * 1.5f,
 					focusRequester = inputFocus,
-					// Event requires interval >= 1; if the user typed 0, report 1. When the parent
-					// keeps the value it already had, DigitField re-syncs its text to it.
-					onCommit = { onChange(event.copy(freq = frequency, interval = it.coerceAtLeast(1))) },
+					onCommit = { onChange(applyRepeatInterval(event, it)) },
 					onPrev = null,
 					onNext = { unitFocus.requestFocus() },
 					onConfirm = { unitFocus.requestFocus() },
@@ -96,18 +96,7 @@ fun FormDropDownRepeatFrequency(
 				focusRequester = unitFocus,
 				onPrev = { if (unit != RepeatUnit.NONE) inputFocus.requestFocus() },
 				onNext = { },
-				onSelect = { new ->
-					// "Does not repeat" resets the interval, so no stale "every 5" survives,
-					// and the end date.
-					onChange(
-						event.copy(
-							freq = new.frequency,
-							interval = if (new == RepeatUnit.NONE) 1 else amount,
-							maxOccurrences = if (new == RepeatUnit.NONE) null else event.maxOccurrences,
-							untilDate = if (new == RepeatUnit.NONE) null else event.untilDate
-						)
-					)
-				},
+				onSelect = { new -> onChange(applyRepeatUnit(event, new)) },
 			)
 		}
 	}

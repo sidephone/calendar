@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import com.sidephone.calendar.db.Event
+import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatEnd
 import com.sidephone.calendar.ui.theme.Dimens
 
 @Composable
@@ -39,13 +40,7 @@ fun FormRepeatEnd(modifier: Modifier = Modifier, event: Event, onChange: (Event)
 			},
 			onChange = { newEndType ->
 				endType = newEndType
-				onChange(
-					when (newEndType) {
-						RepeatEndUnit.NEVER -> event.copy(untilDate = null, maxOccurrences = null)
-						RepeatEndUnit.ON_DATE -> event.copy(untilDate = event.untilDate ?: event.endDate, maxOccurrences = null)
-						RepeatEndUnit.AFTER_N -> event.copy(untilDate = null, maxOccurrences = event.maxOccurrences ?: 1)
-					}
-				)
+				onChange(applyRepeatEnd(event, newEndType))
 			}
 		)
 

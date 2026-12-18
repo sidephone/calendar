@@ -3,6 +3,8 @@ package com.sidephone.calendar.ui.screens.event.form.util
 import com.sidephone.calendar.Settings
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.MonthlyRepeatUnit
+import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.RepeatUnit
+import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.end.RepeatEndUnit
 import com.sidephone.calendar.ui.screens.event.form.components.reminder.ReminderUnit
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -144,3 +146,45 @@ internal fun reminderMinutesForUnit(minutes: Int, oldUnit: ReminderUnit, newUnit
 	val amount = reminderAmount(minutes, oldUnit)
 	return reminderMinutes(if (amount == 0) 1 else amount, newUnit)
 }
+
+
+/**
+ * The "repeat every N" field changed. Event requires interval >= 1, so 0 becomes 1. When that keeps
+ * the value the event already had, the digit field re-syncs its text to it.
+ */
+fun applyRepeatInterval(event: Event, interval: Int): Event =
+	event.copy(interval = interval.coerceAtLeast(1))
+
+
+/**
+ * A repeat unit was selected (days, weeks, ... or "does not repeat"). The interval shown is kept.
+ * "Does not repeat" resets the interval, so no stale "every 5" survives, and the repeat end.
+ */
+internal fun applyRepeatUnit(event: Event, unit: RepeatUnit): Event {
+	val none = unit == RepeatUnit.NONE
+
+	return event.copy(
+		freq = unit.frequency,
+		interval = if (none) 1 else event.interval.coerceIn(1, Settings.REPEAT_MAX),
+		maxOccurrences = if (none) null else event.maxOccurrences,
+		untilDate = if (none) null else event.untilDate,
+	)
+}
+
+
+/** The repeat end type was selected: never, on a date (by default the end date), or after N times. */
+internal fun applyRepeatEnd(event: Event, endType: RepeatEndUnit): Event = when (endType) {
+	RepeatEndUnit.NEVER -> event.copy(untilDate = null, maxOccurrences = null)
+	RepeatEndUnit.ON_DATE -> event.copy(untilDate = event.untilDate ?: event.endDate, maxOccurrences = null)
+	RepeatEndUnit.AFTER_N -> event.copy(untilDate = null, maxOccurrences = event.maxOccurrences ?: 1)
+}
+
+
+/** The repeat end date changed, with raw input. It can not be before the end of the first occurrence. */
+fun applyRepeatEndDate(event: Event, day: Int, month: Int, year: Int): Event =
+	event.copy(maxOccurrences = null, untilDate = normalizeDate(day, month, year, notBefore = event.endDate))
+
+
+/** The "repeat N times" field changed. The count is kept within 1..[Settings.REPEAT_MAX]. */
+fun applyRepeatCount(event: Event, count: Int): Event =
+	event.copy(maxOccurrences = count.coerceIn(1, Settings.REPEAT_MAX), untilDate = null)

@@ -1,13 +1,21 @@
 package com.sidephone.calendar
 
+import com.sidephone.calendar.core.events.EventRecurrence
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.MonthlyRepeatUnit
+import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.RepeatUnit
+import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.end.RepeatEndUnit
 import com.sidephone.calendar.ui.screens.event.form.components.reminder.ReminderUnit
 import com.sidephone.calendar.ui.screens.event.form.util.addReminder
 import com.sidephone.calendar.ui.screens.event.form.util.applyAllDay
 import com.sidephone.calendar.ui.screens.event.form.util.applyEndDate
 import com.sidephone.calendar.ui.screens.event.form.util.applyEndTime
 import com.sidephone.calendar.ui.screens.event.form.util.applyReminder
+import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatCount
+import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatEnd
+import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatEndDate
+import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatInterval
+import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatUnit
 import com.sidephone.calendar.ui.screens.event.form.util.applyStartTime
 import com.sidephone.calendar.ui.screens.event.form.util.applyWeeklyRepeatDay
 import com.sidephone.calendar.ui.screens.event.form.util.reminderMaxAmount
@@ -55,6 +63,26 @@ private class FormSimulator(startDate: LocalDate) {
 
 	fun toggleWeeklyRepeatDay(day: DayOfWeek, on: Boolean) {
 		applyWeeklyRepeatDay(event, day, on)?.let { event = it }
+	}
+
+	fun selectRepeatUnit(unit: RepeatUnit) {
+		event = applyRepeatUnit(event, unit)
+	}
+
+	fun setRepeatInterval(interval: Int) {
+		event = applyRepeatInterval(event, interval)
+	}
+
+	fun selectRepeatEnd(endType: RepeatEndUnit) {
+		event = applyRepeatEnd(event, endType)
+	}
+
+	fun setRepeatEndDate(day: Int, month: Int, year: Int) {
+		event = applyRepeatEndDate(event, day, month, year)
+	}
+
+	fun setRepeatCount(count: Int) {
+		event = applyRepeatCount(event, count)
 	}
 
 	fun pressAddReminder() = syncReminders(addReminder(event))
@@ -107,6 +135,14 @@ class EventFormActionsTest {
 	}
 
 
+	/** A raw number for the repeat fields: usually in range, sometimes 0 or more than the field takes. */
+	private fun Random.rawRepeatNumber() = when (nextInt(3)) {
+		0 -> nextInt(0, 10)
+		1 -> nextInt(0, Settings.REPEAT_MAX + 1)
+		else -> nextInt(0, 100_000)
+	}
+
+
 	/**
 	 * A raw reminder amount. The digit field already limits it to the unit's maximum and number of
 	 * digits, but larger values are sent too, to make sure the form does not rely on that.
@@ -145,9 +181,40 @@ class EventFormActionsTest {
 		}
 
 		actions += {
-			val day = DayOfWeek.of(rnd.nextInt(1, 8))
-			val on = rnd.nextBoolean()
-			"weekly repeat $day = $on" to { toggleWeeklyRepeatDay(day, on) }
+			val unit = RepeatUnit.entries.random(rnd)
+			"repeat unit = $unit" to { selectRepeatUnit(unit) }
+		}
+
+		// the rest of the repeat section is only shown for repeating events
+		if (event.freq != EventRecurrence.Freq.NONE) {
+			actions += {
+				val interval = rnd.rawRepeatNumber()
+				"repeat every $interval" to { setRepeatInterval(interval) }
+			}
+			actions += {
+				val endType = RepeatEndUnit.entries.random(rnd)
+				"repeat end = $endType" to { selectRepeatEnd(endType) }
+			}
+
+			when (RepeatEndUnit.from(event)) {
+				RepeatEndUnit.ON_DATE -> actions += {
+					val (d, m, y) = Triple(rnd.rawDay(), rnd.rawMonth(), rnd.rawYear(event.endDate.year))
+					"repeat until $d/$m/$y" to { setRepeatEndDate(d, m, y) }
+				}
+				RepeatEndUnit.AFTER_N -> actions += {
+					val count = rnd.rawRepeatNumber()
+					"repeat $count times" to { setRepeatCount(count) }
+				}
+				RepeatEndUnit.NEVER -> {}
+			}
+		}
+
+		if (event.freq == EventRecurrence.Freq.WEEKLY) {
+			actions += {
+				val day = DayOfWeek.of(rnd.nextInt(1, 8))
+				val on = rnd.nextBoolean()
+				"weekly repeat $day = $on" to { toggleWeeklyRepeatDay(day, on) }
+			}
 		}
 
 		actions += { "add reminder" to { pressAddReminder() } }
@@ -244,5 +311,49 @@ class EventFormActionsTest {
 		assertEquals(Settings.REMINDER_MAX_MINUTES, reminderMinutes(99, ReminderUnit.DAYS))
 		assertEquals(Settings.REMINDER_MAX_MINUTES, reminderMinutes(99_999, ReminderUnit.MINUTES))
 		assertEquals(0, reminderMinutes(0, ReminderUnit.MINUTES))
+	}
+
+
+	@Test
+	fun repeatIntervalIsAtLeastOne() {
+		val event = Event(title = "", startDate = LocalDate.of(2026, 3, 10), freq = EventRecurrence.Freq.DAILY, interval = 3)
+		assertEquals(1, applyRepeatInterval(event, 0).interval)
+		assertEquals(5, applyRepeatInterval(event, 5).interval)
+	}
+
+
+	@Test
+	fun repeatCountIsKeptInRange() {
+		val event = Event(title = "", startDate = LocalDate.of(2026, 3, 10), freq = EventRecurrence.Freq.DAILY)
+		assertEquals(1, applyRepeatCount(event, 0).maxOccurrences)
+		assertEquals(Settings.REPEAT_MAX, applyRepeatCount(event, 99_999).maxOccurrences)
+		assertEquals(null, applyRepeatCount(event.copy(untilDate = LocalDate.of(2026, 4, 1)), 5).untilDate)
+	}
+
+
+	@Test
+	fun repeatEndAfterNStartsAtOne() {
+		val event = Event(title = "", startDate = LocalDate.of(2026, 3, 10), freq = EventRecurrence.Freq.DAILY)
+		assertEquals(1, applyRepeatEnd(event, RepeatEndUnit.AFTER_N).maxOccurrences)
+		assertEquals(7, applyRepeatEnd(event.copy(maxOccurrences = 7), RepeatEndUnit.AFTER_N).maxOccurrences)
+		assertEquals(null, applyRepeatEnd(event.copy(maxOccurrences = 7), RepeatEndUnit.NEVER).maxOccurrences)
+	}
+
+
+	@Test
+	fun doesNotRepeatResetsIntervalAndRepeatEnd() {
+		val event = Event(
+			title = "",
+			startDate = LocalDate.of(2026, 3, 10),
+			freq = EventRecurrence.Freq.WEEKLY,
+			interval = 3,
+			maxOccurrences = 5,
+		)
+		val updated = applyRepeatUnit(event, RepeatUnit.NONE)
+
+		assertEquals(EventRecurrence.Freq.NONE, updated.freq)
+		assertEquals(1, updated.interval)
+		assertEquals(null, updated.maxOccurrences)
+		assertEquals(null, updated.untilDate)
 	}
 }
