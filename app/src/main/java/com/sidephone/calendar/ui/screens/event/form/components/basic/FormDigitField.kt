@@ -4,7 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.Dp
-import com.sidephone.calendar.ui.components.timeField.DigitField
+import com.sidephone.calendar.ui.components.core.timeField.DigitField
 import com.sidephone.calendar.ui.theme.Dimens
 
 @Composable

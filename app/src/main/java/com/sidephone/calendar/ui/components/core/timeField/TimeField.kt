@@ -1,4 +1,4 @@
-package com.sidephone.calendar.ui.components.timeField
+package com.sidephone.calendar.ui.components.core.timeField
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement

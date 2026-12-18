@@ -1,4 +1,4 @@
-package com.sidephone.calendar.ui.components.popup
+package com.sidephone.calendar.ui.components.core.popup
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState

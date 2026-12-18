@@ -5,8 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
-import com.sidephone.calendar.ui.components.IconButton
-import com.sidephone.calendar.ui.components.keypadClickable
+import com.sidephone.calendar.ui.components.core.IconButton
+import com.sidephone.calendar.ui.components.core.keypadClickable
 
 
 @Composable
