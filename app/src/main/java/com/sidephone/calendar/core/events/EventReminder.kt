@@ -1,9 +1,7 @@
 package com.sidephone.calendar.core.events
 
-import com.sidephone.calendar.Settings
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 
 /**
  * One reminder of one occurrence: "[minutesBefore] minutes before [start]".
@@ -30,9 +28,8 @@ data class EventReminder(
 			occurrences
 				.filter { it.dayIndex == 0 }
 				.flatMap { o ->
-					val start = o.startDate.atTime(o.startTime ?: LocalTime.MIDNIGHT)
 					o.reminders.distinct().map { m ->
-						EventReminder(o.eventId, o.originalDate, o.title, o.address, start, o.allDay, m)
+						EventReminder(o.eventId, o.originalDate, o.title, o.address, o.start, o.allDay, m)
 					}
 				}
 	}

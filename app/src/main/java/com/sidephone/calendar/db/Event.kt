@@ -8,6 +8,7 @@ import com.sidephone.calendar.Settings
 import com.sidephone.calendar.core.events.EventRecurrence
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.time.temporal.WeekFields
@@ -63,6 +64,10 @@ data class Event(
 
 	// Length of the event in days, minus one (0 = single day)
 	val spanDays: Long get() = ChronoUnit.DAYS.between(startDate, endDate)
+
+
+	// When the (first occurrence of the) event starts. All-day events start at 00:00.
+	val start: LocalDateTime get() = startDate.atTime(startTime ?: LocalTime.MIDNIGHT)
 
 
 	init {

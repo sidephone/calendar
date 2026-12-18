@@ -4,6 +4,7 @@ import com.sidephone.calendar.core.events.EventRecurrence
 import com.sidephone.calendar.db.Event
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,5 +31,19 @@ class EventTest {
 		assertEquals(null, event.startTime)
 		assertEquals(EventRecurrence.Freq.NONE, event.freq)
 		assertEquals(0, event.monthWeek) // "on the 24th" until the user picks something else
+	}
+
+
+	@Test
+	fun allDayEventStartsAtMidnight() {
+		val event = Event(title = "", startDate = LocalDate.of(2026, 3, 10))
+		assertEquals(LocalDate.of(2026, 3, 10).atStartOfDay(), event.start)
+	}
+
+
+	@Test
+	fun timedEventStartsAtItsTime() {
+		val event = Event(title = "", startDate = LocalDate.of(2026, 3, 10), startTime = LocalTime.of(23, 59))
+		assertEquals(LocalDate.of(2026, 3, 10).atTime(23, 59), event.start)
 	}
 }
