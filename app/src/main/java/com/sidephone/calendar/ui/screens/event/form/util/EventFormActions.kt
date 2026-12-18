@@ -3,6 +3,7 @@ package com.sidephone.calendar.ui.screens.event.form.util
 import com.sidephone.calendar.Settings
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.components.more.repeat.MonthlyRepeatUnit
+import com.sidephone.calendar.ui.screens.event.form.components.reminder.ReminderUnit
 import java.time.DayOfWeek
 import java.time.LocalTime
 
@@ -101,4 +102,45 @@ fun applyWeeklyRepeatDay(event: Event, day: DayOfWeek, on: Boolean): Event? {
 		monthWeek = MonthlyRepeatUnit.monthWeekFor(first, event.monthWeek),
 		untilDate = event.untilDate?.coerceAtLeast(endDate),
 	)
+}
+
+
+/** "Add reminder" was pressed: a new reminder with the default time is appended. */
+fun addReminder(event: Event): Event =
+	event.copy(reminders = event.reminders + Settings.REMINDER_DEFAULT)
+
+
+/** The reminder at [index] was deleted. */
+fun removeReminder(event: Event, index: Int): Event =
+	event.copy(reminders = event.reminders.toMutableList().apply { removeAt(index) })
+
+
+/** The reminder at [index] was changed to [minutes] before the start. */
+fun applyReminder(event: Event, index: Int, minutes: Int): Event =
+	event.copy(reminders = event.reminders.toMutableList().apply { set(index, minutes) })
+
+
+/** The largest amount a reminder field accepts in [unit]. */
+internal fun reminderMaxAmount(unit: ReminderUnit): Int = Settings.REMINDER_MAX_MINUTES / unit.factor
+
+
+/** The amount a reminder field shows for [minutes] in [unit]. */
+internal fun reminderAmount(minutes: Int, unit: ReminderUnit): Int =
+	(minutes / unit.factor).coerceIn(0, reminderMaxAmount(unit))
+
+
+/** The amount in a reminder field was set to [amount] of [unit]. Returns the reminder in minutes. */
+internal fun reminderMinutes(amount: Int, unit: ReminderUnit): Int =
+	amount.coerceIn(0, reminderMaxAmount(unit)) * unit.factor
+
+
+/**
+ * The unit of a reminder field changed from [oldUnit] to [newUnit]. The amount shown is kept, except
+ * that it is never 0 ("0 minutes before"). "At event" is always 0. Returns the reminder in minutes.
+ */
+internal fun reminderMinutesForUnit(minutes: Int, oldUnit: ReminderUnit, newUnit: ReminderUnit): Int {
+	if (newUnit == ReminderUnit.AT_EVENT) return 0
+
+	val amount = reminderAmount(minutes, oldUnit)
+	return reminderMinutes(if (amount == 0) 1 else amount, newUnit)
 }
