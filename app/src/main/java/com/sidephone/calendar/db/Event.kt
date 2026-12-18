@@ -10,6 +10,8 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
+import java.time.temporal.WeekFields
+import java.util.Locale
 
 /**
  * A base event. For recurring events this describes the FIRST occurrence;
@@ -34,6 +36,10 @@ data class Event(
 	val interval: Int = 1, // every N days/weeks/months/years
 	val weekdays: Int = 0, // WEEKLY only: bit 0 = Mon ... bit 6 = Sun; 0 = weekday of startDate
 	@ColumnInfo(defaultValue = "0") val monthWeek: Int = 0,   // MONTHLY only: 0 = same day of month; 1..4 = nth weekday; -1 = last weekday
+	// WEEKLY only: the first day of the week, which decides which weeks "every N weeks" counts (as
+	// WKST in iCalendar). Set from the locale when the event is created, and then never changed, so a
+	// later change of the locale does not move the occurrences. Events from before it existed: Monday.
+	@ColumnInfo(defaultValue = "MONDAY") val weekStart: DayOfWeek = DayOfWeek.MONDAY,
 	val untilDate: LocalDate? = null, // last allowed START date of an occurrence
 	val maxOccurrences: Int? = null,
 	val reminders: List<Int> = emptyList(), // minutes before start; applies to every occurrence
@@ -41,6 +47,17 @@ data class Event(
 	companion object {
 		// Bit of [day] in Event.weekdays: bit 0 = Monday ... bit 6 = Sunday.
 		fun dayBit(day: DayOfWeek): Int = 1 shl (day.value - 1)
+
+		/**
+		 * A blank event on [startDate], the day selected in the calendar. Its week starts as in
+		 * [locale], the same order the weekday chips are shown in. Stored events keep the week start
+		 * they were created with, even if the locale changes later.
+		 */
+		fun create(startDate: LocalDate, locale: Locale): Event = Event(
+			title = "",
+			startDate = startDate,
+			weekStart = WeekFields.of(locale).firstDayOfWeek,
+		)
 	}
 
 
