@@ -64,36 +64,24 @@ fun EventForm(
 
 		FormHeader(event)
 		FormFieldTitle(event, onChange)
+		// sends the event up and keeps the times shown in the time fields in sync with it
+		val onTimeChange: (Event) -> Unit = { updated ->
+			onChange(updated)
+			updated.startTime?.let { startHour = it.hour; startMinute = it.minute }
+			updated.endTime?.let { endHour = it.hour; endMinute = it.minute }
+		}
+
 		FormSwitchAllDay(
 			event, isAllDay, startHour, startMinute, endHour, endMinute,
 			onChange = { allDay, event ->
 				isAllDay = allDay
-				onChange(event)
+				onTimeChange(event)
 			},
 		)
 
 		if (!isAllDay) {
-			FormFieldStartTime(
-				event, startHour, startMinute, endHour, endMinute,
-				onChange = { event, start, end ->
-					onChange(event.copy(startTime = start, endTime = end))
-					startHour = start.hour
-					startMinute = start.minute
-					endHour = end.hour
-					endMinute = end.minute
-				}
-			)
-
-			FormFieldEndTime(
-				event, startHour, startMinute, endHour, endMinute,
-				onChange = { event, start, end ->
-					onChange(event.copy(startTime = start, endTime = end))
-					startHour = start.hour
-					startMinute = start.minute
-					endHour = end.hour
-					endMinute = end.minute
-				}
-			)
+			FormFieldStartTime(event, startHour, startMinute, endHour, endMinute, onTimeChange)
+			FormFieldEndTime(event, startHour, startMinute, endHour, endMinute, onTimeChange)
 		}
 
 		FormFieldEndDate(
