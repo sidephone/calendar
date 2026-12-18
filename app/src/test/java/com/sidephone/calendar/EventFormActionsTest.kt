@@ -10,6 +10,7 @@ import com.sidephone.calendar.ui.screens.event.form.util.addReminder
 import com.sidephone.calendar.ui.screens.event.form.util.applyAllDay
 import com.sidephone.calendar.ui.screens.event.form.util.applyEndDate
 import com.sidephone.calendar.ui.screens.event.form.util.applyEndTime
+import com.sidephone.calendar.ui.screens.event.form.util.applyMonthlyRepeatDay
 import com.sidephone.calendar.ui.screens.event.form.util.applyReminder
 import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatCount
 import com.sidephone.calendar.ui.screens.event.form.util.applyRepeatEnd
@@ -22,9 +23,11 @@ import com.sidephone.calendar.ui.screens.event.form.util.reminderMaxAmount
 import com.sidephone.calendar.ui.screens.event.form.util.reminderMinutes
 import com.sidephone.calendar.ui.screens.event.form.util.reminderMinutesForUnit
 import com.sidephone.calendar.ui.screens.event.form.util.removeReminder
+import com.sidephone.calendar.ui.screens.event.form.util.repairMonthWeek
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.Locale
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -41,8 +44,8 @@ private val LAST_START_DATE = LocalDate.of(Settings.YEAR_MAX, 12, 31)
  * Mirrors the state EventForm keeps: the event draft, plus the all-day switch and the times shown in
  * the time fields, which survive while the event is all-day, and the unit each reminder field shows.
  */
-private class FormSimulator(startDate: LocalDate) {
-	var event = Event(title = "", startDate = startDate, monthWeek = MonthlyRepeatUnit.monthWeekFor(startDate, 0))
+private class FormSimulator(startDate: LocalDate, monthWeek: Int = MonthlyRepeatUnit.monthWeekFor(startDate, 0)) {
+	var event = Event(title = "", startDate = startDate, monthWeek = monthWeek)
 	var isAllDay = true
 	var start: LocalTime = LocalTime.of(9, 0)
 	var end: LocalTime = LocalTime.of(10, 0)
@@ -83,6 +86,28 @@ private class FormSimulator(startDate: LocalDate) {
 
 	fun setRepeatCount(count: Int) {
 		event = applyRepeatCount(event, count)
+	}
+
+	/** The monthWeek values of the monthly options the form offers for the start date. */
+	fun monthlyOptions(): List<Int> = MonthlyRepeatUnit.forDate(event.startDate, Locale.ROOT).map { it.monthWeek }
+
+	fun selectMonthlyRepeatDay(monthWeek: Int) {
+		event = applyMonthlyRepeatDay(event, monthWeek)
+	}
+
+	/**
+	 * What drawing the form does after a change. For monthly events, FormDropDownMonthlyRepeatDays
+	 * repairs monthWeek if it no longer fits the start date, and then looks up the option to show,
+	 * which throws if there is none.
+	 */
+	fun recompose() {
+		if (event.freq != EventRecurrence.Freq.MONTHLY) return
+
+		event = repairMonthWeek(event)
+		val options = monthlyOptions()
+		if (event.monthWeek !in options) {
+			throw NoSuchElementException("no monthly option for monthWeek ${event.monthWeek} on ${event.startDate}, options: $options")
+		}
 	}
 
 	fun pressAddReminder() = syncReminders(addReminder(event))
@@ -209,6 +234,13 @@ class EventFormActionsTest {
 			}
 		}
 
+		if (event.freq == EventRecurrence.Freq.MONTHLY) {
+			actions += {
+				val monthWeek = monthlyOptions().random(rnd)
+				"monthly repeat = $monthWeek" to { selectMonthlyRepeatDay(monthWeek) }
+			}
+		}
+
 		if (event.freq == EventRecurrence.Freq.WEEKLY) {
 			actions += {
 				val day = DayOfWeek.of(rnd.nextInt(1, 8))
@@ -245,7 +277,7 @@ class EventFormActionsTest {
 	}
 
 
-	/** Random input must never break any of the require() rules in Event. */
+	/** Random input must never break any of the require() rules in Event, or crash the form. */
 	@Test
 	fun randomInputAlwaysProducesValidEvent() {
 		val dateRange = LAST_START_DATE.toEpochDay() - FIRST_START_DATE.toEpochDay()
@@ -253,15 +285,18 @@ class EventFormActionsTest {
 		for (seed in 0 until SESSIONS) {
 			val rnd = Random(seed)
 			val startDate = FIRST_START_DATE.plusDays(rnd.nextLong(dateRange + 1))
-			val form = FormSimulator(startDate)
-			val log = mutableListOf("new event on $startDate")
+			// half of the sessions edit a stored event, whose monthWeek may not fit its start date
+			val monthWeek = if (rnd.nextBoolean()) MonthlyRepeatUnit.monthWeekFor(startDate, 0) else rnd.nextInt(-1, 5)
+			val form = FormSimulator(startDate, monthWeek)
+			val log = mutableListOf("event on $startDate, monthWeek = $monthWeek")
 
 			repeat(ACTIONS_PER_SESSION) {
 				val (description, action) = form.randomAction(rnd)
 				log += description
 				try {
 					action()
-				} catch (e: IllegalArgumentException) {
+					form.recompose()
+				} catch (e: RuntimeException) {
 					fail(
 						"Seed $seed: ${e.message}\n" +
 						"Last valid event: ${form.event}\n" +
@@ -355,5 +390,36 @@ class EventFormActionsTest {
 		assertEquals(1, updated.interval)
 		assertEquals(null, updated.maxOccurrences)
 		assertEquals(null, updated.untilDate)
+	}
+
+
+	@Test
+	fun monthlyRepeatRuleIsRepairedToFitStartDate() {
+		// Monday 2 March 2026 is the first Monday of the month, and not in its last week
+		val event = Event(title = "", startDate = LocalDate.of(2026, 3, 2), freq = EventRecurrence.Freq.MONTHLY)
+
+		assertEquals(0, repairMonthWeek(event.copy(monthWeek = 0)).monthWeek) // by date stays by date
+		assertEquals(1, repairMonthWeek(event.copy(monthWeek = 3)).monthWeek) // third -> first Monday
+		assertEquals(1, repairMonthWeek(event.copy(monthWeek = -1)).monthWeek) // not the last Monday any more
+
+		// Tuesday 31 March 2026 is the last Tuesday, and its 5th, which is never offered
+		val last = event.copy(startDate = LocalDate.of(2026, 3, 31), endDate = LocalDate.of(2026, 3, 31))
+		assertEquals(-1, repairMonthWeek(last.copy(monthWeek = -1)).monthWeek)
+		assertEquals(-1, repairMonthWeek(last.copy(monthWeek = 2)).monthWeek)
+	}
+
+
+	/** The monthly dropdown crashes if the repaired monthWeek is not one of its options. */
+	@Test
+	fun repairedMonthlyRepeatRuleIsAlwaysAnOption() {
+		var date = LocalDate.of(2026, 1, 1)
+		while (date.year < 2030) {
+			val options = MonthlyRepeatUnit.forDate(date, Locale.ROOT).map { it.monthWeek }
+			for (monthWeek in -1..4) {
+				val repaired = MonthlyRepeatUnit.monthWeekFor(date, monthWeek)
+				if (repaired !in options) fail("$date: monthWeek $monthWeek -> $repaired, options: $options")
+			}
+			date = date.plusDays(1)
+		}
 	}
 }

@@ -188,3 +188,16 @@ fun applyRepeatEndDate(event: Event, day: Int, month: Int, year: Int): Event =
 /** The "repeat N times" field changed. The count is kept within 1..[Settings.REPEAT_MAX]. */
 fun applyRepeatCount(event: Event, count: Int): Event =
 	event.copy(maxOccurrences = count.coerceIn(1, Settings.REPEAT_MAX), untilDate = null)
+
+
+/** A monthly repeat option was selected: "on the 15th", "on the third Friday", "on the last Friday". */
+fun applyMonthlyRepeatDay(event: Event, monthWeek: Int): Event = event.copy(monthWeek = monthWeek)
+
+
+/**
+ * Makes the monthly repeat rule fit the start date again, keeping its kind: "by date" stays "by date",
+ * "Nth weekday" follows the date, "last weekday" stays as long as the date is in the last week of the
+ * month. For example, "third Friday" with a start date on the 1st becomes "first Friday".
+ */
+fun repairMonthWeek(event: Event): Event =
+	event.copy(monthWeek = MonthlyRepeatUnit.monthWeekFor(event.startDate, event.monthWeek))
