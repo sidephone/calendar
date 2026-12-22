@@ -11,11 +11,12 @@ import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private val TEST_DAY = LocalDate.of(2026, 10, 13)
 
-private fun occurrence(id: Long) = EventOccurrence(
+private fun occurrence(id: Long, title: String = "Test Event", recurring: Boolean = false) = EventOccurrence(
 	eventId = id,
 	originalDate = LocalDate.of(2026, 10, 13),
 	date = LocalDate.of(2026, 10, 13),
@@ -23,12 +24,12 @@ private fun occurrence(id: Long) = EventOccurrence(
 	endDate = LocalDate.of(2026, 10, 13),
 	dayIndex = 0,
 	dayCount = 1,
-	title = "Test Event",
+	title = title,
 	description = "This is a test event",
 	address = null,
 	startTime = null,
 	endTime = null,
-	recurring = false,
+	recurring = recurring,
 	reminders = emptyList()
 )
 
@@ -288,5 +289,112 @@ class DayGridTest {
 		flow.value = dayState(10, 20, 30)
 		assertTrue(grid.select(0, 3))
 		assertEquals(30L, grid.eventId())
+	}
+
+	// ---- occurrence / eventRecurs / occurrenceTitle ----
+
+	@Test
+	fun `add new has no occurrence, does not recur and has no title`() {
+		val (grid, _) = dayGrid(10, 20)
+		assertNull(grid.occurrence())
+		assertFalse(grid.eventRecurs())
+		assertEquals("", grid.occurrenceTitle())
+	}
+
+	@Test
+	fun `occurrence follows the selection`() {
+		val (grid, _) = dayGrid(10, 20, 30)
+		grid.down(); assertEquals(10L, grid.occurrence()?.eventId)
+		grid.down(); assertEquals(20L, grid.occurrence()?.eventId)
+		grid.up(); grid.up(); grid.up(); assertEquals(30L, grid.occurrence()?.eventId)
+		grid.select(0, 2); assertEquals(20L, grid.occurrence()?.eventId)
+	}
+
+	@Test
+	fun `occurrence is the exact item from the state`() {
+		val items = listOf(occurrence(10), occurrence(20))
+		val (grid, _) = gridWith(EventState.Day(TEST_DAY, items))
+		grid.select(0, 2)
+		assertEquals(items[1], grid.occurrence())
+	}
+
+	@Test
+	fun `occurrence and eventId agree`() {
+		val (grid, _) = dayGrid(10, 20, 30)
+		for (y in 0..3) {
+			grid.select(0, y)
+			assertEquals(grid.eventId(), grid.occurrence()?.eventId ?: 0L, "y=$y")
+		}
+	}
+
+	@Test
+	fun `title is the title of the selected event`() {
+		val (grid, _) = gridWith(EventState.Day(TEST_DAY, listOf(
+			occurrence(10, title = "Dentist"),
+			occurrence(20, title = "Gym"),
+		)))
+		grid.select(0, 1); assertEquals("Dentist", grid.occurrenceTitle())
+		grid.select(0, 2); assertEquals("Gym", grid.occurrenceTitle())
+	}
+
+	@Test
+	fun `blank titles are returned as they are`() {
+		val (grid, _) = gridWith(EventState.Day(TEST_DAY, listOf(occurrence(10, title = ""))))
+		grid.select(0, 1)
+		assertEquals("", grid.occurrenceTitle())
+	}
+
+	@Test
+	fun `eventRecurs reflects the selected event`() {
+		val (grid, _) = gridWith(EventState.Day(TEST_DAY, listOf(
+			occurrence(10, recurring = false),
+			occurrence(20, recurring = true),
+		)))
+		grid.select(0, 1); assertFalse(grid.eventRecurs())
+		grid.select(0, 2); assertTrue(grid.eventRecurs())
+	}
+
+	@Test
+	fun `non-Day states have no occurrence`() {
+		val month = EventState.Month(YearMonth.of(2026, 10), mapOf(TEST_DAY to 3))
+		listOf(EventState.Loading, EventState.Empty, month).forEach { state ->
+			val (grid, _) = gridWith(state)
+			grid.select(0, 1)
+			assertNull(grid.occurrence(), "$state occurrence")
+			assertFalse(grid.eventRecurs(), "$state eventRecurs")
+			assertEquals("", grid.occurrenceTitle(), "$state occurrenceTitle")
+		}
+	}
+
+	@Test
+	fun `occurrence is null when the selected event was removed`() {
+		val (grid, flow) = dayGrid(10, 20, 30)
+		grid.select(0, 3)
+		flow.value = dayState(10)
+		assertNull(grid.occurrence())
+		assertFalse(grid.eventRecurs())
+		assertEquals("", grid.occurrenceTitle())
+	}
+
+	@Test
+	fun `occurrence reflects updates to the selected event`() {
+		val (grid, flow) = gridWith(EventState.Day(TEST_DAY, listOf(occurrence(10, title = "Old"))))
+		grid.select(0, 1)
+		flow.value = EventState.Day(TEST_DAY, listOf(occurrence(10, title = "New", recurring = true)))
+		assertEquals("New", grid.occurrenceTitle())
+		assertTrue(grid.eventRecurs())
+	}
+
+	@Test
+	fun `copy keeps the selected occurrence`() {
+		val (grid, _) = gridWith(EventState.Day(TEST_DAY, listOf(
+			occurrence(10),
+			occurrence(20, title = "Gym", recurring = true),
+		)))
+		grid.select(0, 2)
+		val copy = grid.copy() as DayGrid
+		assertEquals(grid.occurrence(), copy.occurrence())
+		assertEquals("Gym", copy.occurrenceTitle())
+		assertTrue(copy.eventRecurs())
 	}
 }

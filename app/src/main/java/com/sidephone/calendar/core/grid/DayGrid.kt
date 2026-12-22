@@ -1,5 +1,6 @@
 package com.sidephone.calendar.core.grid
 
+import com.sidephone.calendar.core.events.EventOccurrence
 import com.sidephone.calendar.core.events.EventState
 import kotlinx.coroutines.flow.StateFlow
 import java.util.Calendar
@@ -12,6 +13,9 @@ import java.util.Calendar
 class DayGrid(today: Calendar, private val events: StateFlow<EventState>) : Grid(today) {
 	override fun current() = currentY
 	fun eventId() = if (currentY == 0) 0 else events.value.eventIds.getOrNull(currentY - 1) ?: 0
+	fun eventRecurs() = occurrence()?.recurring == true
+	fun occurrence(): EventOccurrence? = if (currentY == 0) null else (events.value as? EventState.Day)?.items?.getOrNull(currentY - 1)
+	fun occurrenceTitle() = occurrence()?.title ?: ""
 	override fun generateGrid(today: Calendar): List<List<Int>> = emptyList()
 	override fun initialX(today: Calendar) = 0
 	override fun initialY(today: Calendar) = 0

@@ -17,5 +17,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE.txt) 
 Calendar icons created by [Icon home - Flaticon](https://www.flaticon.com/free-icons/calendar).
 
 ## TODO
+- Edit individual event occurrences
 - Sync with Google
 - Sync with Proton?

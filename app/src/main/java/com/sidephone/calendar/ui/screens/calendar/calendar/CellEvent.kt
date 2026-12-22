@@ -76,7 +76,7 @@ fun CellEvent(
 			.combinedClickable(
 				onClick = onClick,
 				onLongClick = if (event == null || onLongClick == null) null else onLongClick,
-				onLongClickLabel = if (event == null || onLongClick == null) null else stringResource(R.string.event_delete_title) + ", " + title, // for accessibility
+				onLongClickLabel = if (event == null || onLongClick == null) null else stringResource(R.string.event_delete_single_title) + ", " + title, // for accessibility
 			)
 			.padding( // margin, actually
 				horizontal = Dimens.EVENT_LIST_MARGIN.first,
