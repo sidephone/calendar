@@ -61,5 +61,5 @@ class CalendarEvents(app: Application, private val alarmScheduler: AlarmSchedule
 	fun deleteEvent(eventId: Long) = viewModelScope.launch { db.delete(eventId); alarmScheduler.scheduleFrom(db) }
 	fun deleteOccurrence(o: EventOccurrence) = viewModelScope.launch { db.deleteOccurrence(o); alarmScheduler.scheduleFrom(db) }
 	fun saveOverride(o: EventOverride) = viewModelScope.launch { db.saveOverride(o); alarmScheduler.scheduleFrom(db) }
-	fun resetOccurrence(o: EventOccurrence) = viewModelScope.launch { db.resetOccurrence(o.eventId, o.originalDate); alarmScheduler.scheduleFrom(db) }
+	fun saveSeries(event: Event) = viewModelScope.launch { db.saveSeries(event); alarmScheduler.scheduleFrom(db) }
 }

@@ -21,6 +21,12 @@
 	<string name="event_delete_recurring_all">All events</string>
 	<string name="event_delete_recurring_one">This event</string>
 
+	<string name="event_edit_recurring_title">Save Event</string>
+	<string name="event_edit_recurring_question">\"%1$s\" is a repeating event. Save the changes only for this event or for all?</string>
+	<string name="event_edit_recurring_repeat_note">Note: repeat options cannot be saved for this event only.</string>
+	<string name="event_edit_recurring_all">All events</string>
+	<string name="event_edit_recurring_one">This event</string>
+
 	<string name="event_form_title_add">Add Event</string>
 	<string name="event_form_title_edit">Edit Event</string>
 	<string name="event_form_address">Address</string>

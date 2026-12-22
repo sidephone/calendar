@@ -12,8 +12,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import com.sidephone.calendar.core.Calendar
+import com.sidephone.calendar.core.events.EventOccurrence
+import com.sidephone.calendar.core.events.EventRecurrence
+import com.sidephone.calendar.core.grid.DayGrid
 import com.sidephone.calendar.db.Event
 import com.sidephone.calendar.ui.screens.event.form.EventForm
+import com.sidephone.calendar.ui.screens.event.form.util.occurrenceDraft
+import com.sidephone.calendar.ui.screens.event.form.util.seriesFromDraft
 import com.sidephone.calendar.ui.theme.Dimens
 import java.time.LocalDate
 
@@ -34,10 +39,23 @@ fun ScreenEvent(
 		mutableStateOf(if (eventId == 0L) Event.create(selectedDate, locale) else null)
 	}
 
-	// Only runs for edits: fetch the saved event once and use it as the draft.
+	// Recurring event: the stored event and the occurrence that was opened
+	var recurringChild by remember(eventId) { mutableStateOf<Pair<Event, EventOccurrence>?>(null) }
+
+	// Only runs for edits: fetch the saved event once and use it as the draft. For a recurring
+	// event, show the opened occurrence, not the first one.
 	if (eventId != 0L) {
 		LaunchedEffect(eventId) {
-			draft = calendar.getEvent(eventId)
+			val base = calendar.getEvent(eventId)
+			val occurrence = (calendar.grid.value as? DayGrid)?.occurrence()?.takeIf { it.eventId == eventId }
+
+			if (base != null && occurrence != null && base.freq != EventRecurrence.Freq.NONE) {
+				recurringChild = base to occurrence
+				draft = occurrenceDraft(base, occurrence)
+			} else {
+				draft = base
+			}
+
 			if (draft == null) onBack()      // should never happen; just leave
 		}
 	}
@@ -46,8 +64,13 @@ fun ScreenEvent(
 		EventForm(
 			modifier = modifier.fillMaxSize().padding(Dimens.FORM_INPUT_SPACING),
 			event = event,
+			recurringChild = recurringChild,
 			onChange = { draft = it },
-			onSave = { calendar.saveEvent(event); onBack() },
+			onSave = {
+				recurringChild?.let { (base, _) -> calendar.saveSeries(seriesFromDraft(base, event)) } ?: calendar.saveEvent(event)
+				onBack()
+			},
+			onSaveOccurrence = { override -> calendar.saveOccurrence(override); onBack() },
 			onCancel = { onBack() },
 		)
 	}
