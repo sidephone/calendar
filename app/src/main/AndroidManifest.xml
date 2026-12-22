@@ -18,10 +18,14 @@
 		android:supportsRtl="true"
 		android:theme="@style/Theme.SidephoneCalendar">
 
-		<!-- configChanges="keyboard|keyboardHidden" prevents MainActivity recreation on tile swap -->
+		<!--
+			configChanges prevents MainActivity recreation in these cases:
+			- keyboard|keyboardHidden: on tile swap
+			- orientation|screenSize|screenLayout|smallestScreenSize: on rotation and window resizing;
+		-->
 		<activity
 			android:name=".MainActivity"
-			android:configChanges="keyboard|keyboardHidden"
+			android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
 			android:exported="true"
 			android:label="@string/app_name"
 			android:theme="@style/Theme.SidephoneCalendar"
