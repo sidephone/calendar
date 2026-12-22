@@ -11,8 +11,10 @@ fun CalendarPopup(
 	bodyResId: Int = 0,
 	body: String = "",
 	confirmButtonResId: Int = 0,
+	extraButtonResId: Int = 0,
 	cancelButtonResId: Int = android.R.string.cancel,
 	onConfirm: (() -> Unit)? = null,
+	onExtra: (() -> Unit)? = null,
 	onDismiss: () -> Unit
 ) {
 	Popup(
@@ -20,6 +22,7 @@ fun CalendarPopup(
 		bodyResId = bodyResId,
 		body = body,
 		confirmButtonResId = confirmButtonResId,
+		extraButtonResId = extraButtonResId,
 		cancelButtonResId = cancelButtonResId,
 		titleColor = MaterialTheme.colorScheme.onSurface,
 		bodyColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -28,6 +31,7 @@ fun CalendarPopup(
 		buttonSelectedTextColor = MaterialTheme.colorScheme.onPrimary,
 		buttonSelectedBackground = MaterialTheme.colorScheme.primary,
 		onConfirm = onConfirm,
+		onExtra = onExtra,
 		onDismiss = onDismiss
 	)
 }

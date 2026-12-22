@@ -1,5 +1,6 @@
 package com.sidephone.calendar.ui.components.core.popup
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,6 +13,7 @@ fun Popup(
 	bodyResId: Int,
 	body: String = "",
 	confirmButtonResId: Int = 0,
+	extraButtonResId: Int = 0,
 	cancelButtonResId: Int = android.R.string.cancel,
 	titleColor: Color,
 	bodyColor: Color,
@@ -20,6 +22,7 @@ fun Popup(
 	buttonSelectedTextColor: Color,
 	buttonSelectedBackground: Color,
 	onConfirm: (() -> Unit)? = null,
+	onExtra: (() -> Unit)? = null,
 	onDismiss: () -> Unit,
 ) {
 	AlertDialog(
@@ -32,21 +35,6 @@ fun Popup(
 			text = body.ifBlank { stringResource(bodyResId) },
 			color = bodyColor
 		)},
-		containerColor = backgroundColor,
-		confirmButton = {
-			if (onConfirm != null) {
-				PopupButton(
-					textResId = confirmButtonResId,
-					textColor = buttonTextColor,
-					selectedTextColor = buttonSelectedTextColor,
-					selectedBackground = buttonSelectedBackground,
-					onClick = {
-						onConfirm()
-						onDismiss()
-					}
-				)
-			}
-		},
 		dismissButton = {
 			PopupButton(
 				textResId = cancelButtonResId,
@@ -55,6 +43,36 @@ fun Popup(
 				selectedBackground = buttonSelectedBackground,
 				onClick = onDismiss
 			)
+		},
+		containerColor = backgroundColor,
+		// Material 3 AlertDialog supports only two buttons, so the extra goes into the "confirm" slot.
+		confirmButton = {
+			Column {
+				if (onExtra != null) {
+					PopupButton(
+						textResId = extraButtonResId,
+						textColor = buttonTextColor,
+						selectedTextColor = buttonSelectedTextColor,
+						selectedBackground = buttonSelectedBackground,
+						onClick = {
+							onExtra()
+							onDismiss()
+						}
+					)
+				}
+				if (onConfirm != null) {
+					PopupButton(
+						textResId = confirmButtonResId,
+						textColor = buttonTextColor,
+						selectedTextColor = buttonSelectedTextColor,
+						selectedBackground = buttonSelectedBackground,
+						onClick = {
+							onConfirm()
+							onDismiss()
+						}
+					)
+				}
+			}
 		}
 	)
 }

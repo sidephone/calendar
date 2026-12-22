@@ -1,6 +1,9 @@
 package com.sidephone.calendar.core
 
+import android.util.Log
+
 import com.sidephone.calendar.core.events.CalendarEvents
+import com.sidephone.calendar.core.events.EventOccurrence
 import com.sidephone.calendar.core.events.EventTimeframe
 import com.sidephone.calendar.core.grid.DayGrid
 import com.sidephone.calendar.core.grid.Grid
@@ -14,6 +17,10 @@ import java.time.YearMonth
 import java.util.Calendar as Jalendar
 
 class Engine(private val events: CalendarEvents) {
+	companion object {
+		private val LOG_TAG = Engine::class.java.simpleName
+	}
+
 	// date
 	private val date = Jalendar.getInstance()
 	private var grid: Grid = MonthGrid(date)
@@ -64,6 +71,7 @@ class Engine(private val events: CalendarEvents) {
 			}
 			Action.CONFIRM_DELETE -> if (grid is DayGrid && (grid as DayGrid).eventId() != 0L) onDeleteEvent()
 			Action.DELETE -> deleteCurrent()
+			Action.DELETE_OCCURRENCE -> (grid as? DayGrid)?.occurrence()?.let(::onDeleteOccurrence)
 			Action.NEXT_PAGE -> changePage(1)
 			Action.PREVIOUS_PAGE -> changePage(-1)
 			Action.ZOOM_IN -> zoomIn()
@@ -169,6 +177,12 @@ class Engine(private val events: CalendarEvents) {
 			events.deleteEvent(eventId)
 			loadEvents()
 		}
+	}
+
+
+	internal fun onDeleteOccurrence(occurrence: EventOccurrence) {
+		events.deleteOccurrence(occurrence)
+		loadEvents()
 	}
 
 
