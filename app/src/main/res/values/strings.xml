@@ -14,7 +14,7 @@
 	<string name="event_all_day">(all day)</string>
 	<string name="event_no_title">(no title)</string>
 
-	<string name="event_delete_error">Something went wrong, can not delete this event.</string>
+	<string name="event_delete_error">Something went wrong, cannot delete this event.</string>
 	<string name="event_delete_single_title">Delete Event</string>
 	<string name="event_delete_single_question">Delete \"%1$s\"?</string>
 	<string name="event_delete_recurring_question">\"%1$s\" is a repeating event. Delete only this event or all?</string>
