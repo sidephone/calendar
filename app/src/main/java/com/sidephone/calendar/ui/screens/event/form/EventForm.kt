@@ -17,7 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.sidephone.calendar.Settings
+import com.sidephone.calendar.core.events.EventOccurrence
 import com.sidephone.calendar.db.Event
+import com.sidephone.calendar.db.EventOverride
 import com.sidephone.calendar.ui.screens.event.form.components.FormActionButtons
 import com.sidephone.calendar.ui.screens.event.form.components.FormButtonAddReminder
 import com.sidephone.calendar.ui.screens.event.form.components.FormButtonMoreOptions
@@ -26,6 +28,7 @@ import com.sidephone.calendar.ui.screens.event.form.components.FormFieldEndTime
 import com.sidephone.calendar.ui.screens.event.form.components.FormFieldStartTime
 import com.sidephone.calendar.ui.screens.event.form.components.FormFieldTitle
 import com.sidephone.calendar.ui.screens.event.form.components.FormHeader
+import com.sidephone.calendar.ui.screens.event.form.components.FormPopupEditRecurringEvent
 import com.sidephone.calendar.ui.screens.event.form.components.FormSwitchAllDay
 import com.sidephone.calendar.ui.screens.event.form.components.basic.FormCategory
 import com.sidephone.calendar.ui.screens.event.form.components.more.FormFieldAddress
@@ -43,11 +46,14 @@ import java.time.LocalDateTime
 fun EventForm(
 	modifier: Modifier,
 	event: Event,
+	recurringChild: Pair<Event, EventOccurrence>? = null,
 	onChange: (Event) -> Unit,
 	onSave: () -> Unit,
-	onCancel: () -> Unit
+	onSaveOccurrence: (override: EventOverride) -> Unit,
+	onCancel: () -> Unit,
 ) {
 	var showMoreOptions by remember { mutableStateOf(false) }
+	var showEditRecurring by remember { mutableStateOf(false) }
 	var validationStatus: Triple<SaveValidationStatus, String, Int> by remember { mutableStateOf(Triple(SaveValidationStatus.OK, "", 0)) }
 
 	var isAllDay by remember { mutableStateOf(event.startTime == null) }
@@ -116,7 +122,7 @@ fun EventForm(
 			event = event,
 			endDateTooFarInFuture = endDateTooFarInFuture,
 			onCancel = onCancel,
-			onSave = onSave,
+			onSave = { if (recurringChild != null) showEditRecurring = true else onSave() },
 			onValidate = { validationStatus = it }
 		)
 
@@ -127,5 +133,15 @@ fun EventForm(
 			.height(Dimens.JAKE_TYPE_PADDING))
 
 		FormPopupInvalidEvent(validationStatus) { validationStatus = it }
+		if (showEditRecurring && recurringChild != null) {
+			FormPopupEditRecurringEvent(
+				base = recurringChild.first,
+				occurrence = recurringChild.second,
+				draft = event,
+				onSaveCurrent = onSaveOccurrence,
+				onSaveAll = onSave,
+				onDismiss = { showEditRecurring = false }
+			)
+		}
 	}
 }

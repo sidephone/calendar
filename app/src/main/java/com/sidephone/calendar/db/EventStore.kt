@@ -41,8 +41,8 @@ class EventStore(private val dao: EventDao) {
 		EventOverride(eventId = o.eventId, originalDate = o.originalDate, cancelled = true)
 	)
 
-	// Drops all customisation of one occurrence (also un-cancels it).
-	suspend fun resetOccurrence(eventId: Long, originalDate: LocalDate) = dao.deleteOverride(eventId, originalDate)
+	// Edit all occurrences of an existing event, dropping any changes made to single occurrences.
+	suspend fun saveSeries(event: Event) = dao.saveAndDeleteOverrides(event)
 
 	// Edit this occurrence only. Build the override from the edited values.
 	suspend fun saveOverride(override: EventOverride) = dao.saveOverride(override)

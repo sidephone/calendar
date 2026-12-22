@@ -2,6 +2,7 @@ package com.sidephone.calendar.db
 
 import androidx.room3.Dao
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
@@ -46,8 +47,14 @@ interface EventDao {
 	@Query("DELETE FROM Event WHERE id = :id")
 	suspend fun deleteEvent(id: Long)
 
-	@Query("DELETE FROM EventOverride WHERE eventId = :eventId AND originalDate = :originalDate")
-	suspend fun deleteOverride(eventId: Long, originalDate: LocalDate)
+	@Query("DELETE FROM EventOverride WHERE eventId = :eventId")
+	suspend fun deleteOverrides(eventId: Long)
+
+	@Transaction
+	suspend fun saveAndDeleteOverrides(event: Event) {
+		deleteOverrides(event.id)
+		save(event)
+	}
 
 	@Query(
 		"""
